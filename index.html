@@ -248,6 +248,11 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: .9rem; }
 .kv dt { color: var(--muted); font-weight: 700; }
 .kv dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.inc-badges { position: absolute; bottom: 2px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+.inc-badge { width: 15px; height: 15px; border-radius: 50%; background: #fff; display: inline-grid; place-items: center; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+.inc-badge svg { width: 10px; height: 10px; }
+.inc-c-injury { color: #d32f2f; } .inc-c-behaviour { color: #c99300; } .inc-c-illness { color: #c99300; } .inc-c-milestone { color: #1a8a46; }
+.inc-item .ic { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
 .mini { border: 0; background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; }
 
 /* Records */
@@ -383,6 +388,9 @@ h3.sec { font-size: 1.15rem; }
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
   <symbol id="i-leave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v8a2 2 0 0 1-4 0"/></g></symbol>
+  <symbol id="i-plaster" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10.5 10.5h.01M13.5 13.5h.01M13.5 10.5h.01M10.5 13.5h.01"/></g></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/><path d="M12 8.5v3.5M12 15h.01"/></g></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 10v6"/></g></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
@@ -441,10 +449,6 @@ h3.sec { font-size: 1.15rem; }
         <span class="i-leave"><svg><use href="#i-leave"/></svg><span style="color:var(--muted)">Annual leave</span></span>
         <span class="i-cake"><svg><use href="#i-cake"/></svg><span style="color:var(--muted)">Birthday</span></span>
       </div>
-    </div>
-    <div class="card" style="display:grid;gap:10px">
-      <div class="sub-title"><h3 style="font-size:1.1rem">Incident records · <span id="inc-month"></span></h3><button class="link-btn" type="button" id="inc-export">Export all</button></div>
-      <div class="plan-list" id="inc-list"></div>
     </div>
     <button class="add-btn" type="button" id="add-plan"><span aria-hidden="true">+</span>Add an event, closure, viewing or leave</button>
     <div class="card" id="plans-card">
@@ -516,11 +520,19 @@ h3.sec { font-size: 1.15rem; }
         <span><i style="background:var(--past)"></i>No register taken</span>
         <span><i style="background:var(--ph)"></i>Public holiday</span>
         <span><i style="background:var(--sun);width:8px;height:8px;border-radius:50%"></i>Has a note</span>
+        <span class="inc-c-injury"><svg><use href="#i-plaster"/></svg><span style="color:var(--muted)">Injury</span></span>
+        <span class="inc-c-behaviour"><svg><use href="#i-chat"/></svg><span style="color:var(--muted)">Behaviour</span></span>
+        <span class="inc-c-illness"><svg><use href="#i-thermo"/></svg><span style="color:var(--muted)">Illness</span></span>
+        <span class="inc-c-milestone"><svg><use href="#i-star"/></svg><span style="color:var(--muted)">Milestone</span></span>
       </div>
     </div>
     <div class="stats" id="rec-stats"></div>
     <div class="reasons-sum" id="rec-reasons" hidden></div>
     <p class="muted" style="font-size:.85rem;margin-top:-6px">Tap a coloured day to add a note to that day's record.</p>
+    <div class="card" id="inc-card" style="display:grid;gap:10px">
+      <div class="sub-title"><h3 style="font-size:1.1rem">Incident records · <span id="inc-month"></span></h3><button class="link-btn" type="button" id="inc-export">Export all</button></div>
+      <div class="plan-list" id="inc-list"></div>
+    </div>
     <div class="card" id="rec-notes-card" hidden style="display:grid;gap:10px">
       <h3 style="font-size:1.1rem">Notes this month</h3>
       <div class="notes-list" id="rec-notes"></div>
@@ -999,7 +1011,6 @@ h3.sec { font-size: 1.15rem; }
     grid.innerHTML = html;
     animateGrid(grid, dir);
     renderMonthLists();
-    renderIncidents();
     renderToday();
   }
   function renderMonthLists() {
@@ -1588,11 +1599,13 @@ h3.sec { font-size: 1.15rem; }
   // Standard message openings for each type. Replace these with Sarah's own wording when it is ready.
   // [parent] and [child] are filled in automatically.
   const OPENINGS = {
-    Injury: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had an injury today.",
-    Behaviour: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had a behaviour incident today.",
-    Illness: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had an illness today.",
-    Milestone: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had a milestone today."
+    Injury: "Hi [parent], it's [teacher] here.\n\nI am just checking in to let you know that [child] has had a bit of an injury today. Here is what happened and how we looked after [child]:",
+    Behaviour: "Hi [parent], it's [teacher] here.\n\nI am just checking in to let you know that [child] has had a bit of a difficult moment today. I would like to share what happened so that we can support [child] together:",
+    Illness: "Hi [parent], it's [teacher] here.\n\nI am just checking in to let you know that [child] has been a bit unwell today. This is what we noticed:",
+    Milestone: "Hi [parent], it's [teacher] here.\n\nI am just checking in to let you know that [child] reached a milestone today, and I wanted to share it with you:"
   };
+  const INC_ICON = { Injury: "plaster", Behaviour: "chat", Illness: "thermo", Milestone: "star" };
+  function incIcon(type, cls) { return '<svg class="inc-c-' + type.toLowerCase() + (cls ? " " + cls : "") + '"><use href="#i-' + (INC_ICON[type] || "star") + '"/></svg>'; }
   const INC_TYPES = ["Injury", "Behaviour", "Illness", "Milestone"];
   function nowTime() { return new Date(Date.now() + SAST_OFFSET).toISOString().slice(11, 16); }
   function firstName(n) { return String(n || "").trim().split(/\s+/)[0] || ""; }
@@ -1616,7 +1629,10 @@ h3.sec { font-size: 1.15rem; }
     const type = $("inc-type").value;
     if (!type) return "";
     const parent = (c && c.parents || [])[Number($("inc-to").value) || 0];
-    return OPENINGS[type].replace("[parent]", firstName(parent && parent.name) || "there").replace("[child]", c ? (c.firstName || childName(c)) : "your child");
+    const st = state.staff.find(x => x.id === $("inc-staff").value);
+    return OPENINGS[type].split("[parent]").join(firstName(parent && parent.name) || "there")
+      .split("[teacher]").join(st ? (st.name || staffName(st)) : "your child's teacher")
+      .split("[child]").join(c ? (c.firstName || childName(c)) : "your child");
   }
   // Keep whatever the teacher has typed; only swap the opening when the child, parent or type changes.
   function refreshOpening() {
@@ -1649,6 +1665,7 @@ h3.sec { font-size: 1.15rem; }
   $("inc-child").addEventListener("change", () => { fillParents(); refreshOpening(); });
   $("inc-to").addEventListener("change", refreshOpening);
   $("inc-type").addEventListener("change", refreshOpening);
+  $("inc-staff").addEventListener("change", refreshOpening);
   ["inc-child", "inc-staff", "inc-type", "inc-date", "inc-msg"].forEach(id => $(id).addEventListener("input", () => { $("inc-error").hidden = true; }));
   function buildIncident(sentVia) {
     const err = m => { $("inc-error").textContent = m; $("inc-error").hidden = false; return null; };
@@ -1675,7 +1692,7 @@ h3.sec { font-size: 1.15rem; }
   $("inc-form").addEventListener("submit", ev => {
     ev.preventDefault();
     const rec = buildIncident("Recorded only"); if (!rec) return;
-    state.incidents.push(rec); persist("Record saved"); closeSheets(); renderIncidents();
+    state.incidents.push(rec); persist("Record saved"); closeSheets(); renderRecordsIfOpen();
   });
   $("inc-wa").addEventListener("click", () => {
     const rec = buildIncident("WhatsApp"); if (!rec) return;
@@ -1683,18 +1700,22 @@ h3.sec { font-size: 1.15rem; }
     const num = waNumber(rec.sentToPhone);
     if (!num) toast("No number saved for this parent. Choose the chat in WhatsApp.");
     openWhatsApp(num, rec.message);
-    closeSheets(); renderIncidents();
+    closeSheets(); renderRecordsIfOpen();
   });
+  // Incident records show in History for the child selected there.
   function renderIncidents() {
-    const mk = monthKey(calY, calM);
-    $("inc-month").textContent = MONTHS[calM];
-    const list = state.incidents.filter(r => r.date.startsWith(mk)).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    const mk = monthKey(recY, recM);
+    const child = state.children.find(c => c.id === recPerson);
+    $("inc-card").hidden = !child;
+    if (!child) return;
+    $("inc-month").textContent = MONTHS[recM];
+    const list = state.incidents.filter(r => r.childId === child.id && r.date.startsWith(mk)).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     $("inc-list").innerHTML = list.map(r =>
-      '<button type="button" class="inc-item" data-inc="' + esc(r.id) + '"><b>' + esc(r.childName) + '</b><span class="type-pill type-' + r.type.toLowerCase() + '">' + esc(r.type) + "</span>" +
-      '<span class="when">' + esc(shortDate(r.date) + " · " + r.time + " · " + r.staffName) + "</span>" +
+      '<button type="button" class="inc-item" data-inc="' + esc(r.id) + '"><b>' + incIcon(r.type, "ic") + esc(r.type) + '</b><span class="type-pill type-' + r.type.toLowerCase() + '">' + esc(shortDate(r.date)) + "</span>" +
+      '<span class="when">' + esc(r.time + " · " + r.staffName) + "</span>" +
       (r.sentVia === "WhatsApp" ? '<span class="sent-tag">Sent on WhatsApp</span>' : '<span class="when">Recorded only</span>') +
       '<span class="msg">' + esc(r.message) + "</span></button>").join("") ||
-      '<p class="muted" style="font-size:.9rem">No records this month. Use "Create a record" to add one.</p>';
+      '<p class="muted" style="font-size:.9rem">No incident records for ' + esc(child.firstName || childName(child)) + ' this month. Records are created from the Calendar tab.</p>';
   }
   let incOpen = null;
   $("inc-list").addEventListener("click", ev => {
@@ -1713,7 +1734,7 @@ h3.sec { font-size: 1.15rem; }
     if (!incOpen) return;
     const c = state.children.find(x => x.id === incOpen.childId);
     const phone = incOpen.sentToPhone || (c && (c.parents || [])[0] && c.parents[0].phone) || "";
-    if (incOpen.sentVia !== "WhatsApp") { incOpen.sentVia = "WhatsApp"; const p = c && (c.parents || [])[0]; incOpen.sentToName = (p && p.name) || ""; incOpen.sentToPhone = phone; persist(); renderIncidents(); }
+    if (incOpen.sentVia !== "WhatsApp") { incOpen.sentVia = "WhatsApp"; const p = c && (c.parents || [])[0]; incOpen.sentToName = (p && p.name) || ""; incOpen.sentToPhone = phone; persist(); renderRecordsIfOpen(); }
     openWhatsApp(waNumber(phone), incOpen.message);
   });
   $("incd-del").addEventListener("click", () => { $("incd-del").hidden = true; $("incd-del-confirm").hidden = false; });
@@ -1721,7 +1742,7 @@ h3.sec { font-size: 1.15rem; }
   $("incd-del-yes").addEventListener("click", () => {
     if (!incOpen) return;
     state.incidents = state.incidents.filter(x => x.id !== incOpen.id);
-    persist("Record deleted"); closeSheets(); renderIncidents();
+    persist("Record deleted"); closeSheets(); renderRecordsIfOpen();
   });
   function incidentsCsv() {
     const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
@@ -1891,7 +1912,9 @@ h3.sec { font-size: 1.15rem; }
       if (note) { notes.push(k); label += ", has a note"; }
       const sh = schoolHoliday(k);
       const icon = sh && !ph ? '<span class="sch sch-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>' : "";
-      const dot = note ? '<span class="note-dot" aria-hidden="true"></span>' : "";
+      const dot = (note ? '<span class="note-dot" aria-hidden="true"></span>' : "") + incBadges(person, k);
+      const incs = person ? state.incidents.filter(r => r.childId === person.id && r.date === k) : [];
+      if (incs.length) label += ", " + incs.map(r => r.type.toLowerCase()).join(", ") + " recorded";
       if (tappable) return '<button type="button" class="' + cls.join(" ") + '" data-note-day="' + k + '" aria-label="' + esc(label + ". Tap to add a note") + '">' + d + icon + dot + "</button>";
       return '<span class="' + cls.join(" ") + '" role="img" aria-label="' + esc(label) + '" style="cursor:default">' + d + icon + dot + "</span>";
     }).join("");
@@ -1908,6 +1931,14 @@ h3.sec { font-size: 1.15rem; }
     $("rec-notes-card").hidden = !notes.length;
     $("rec-notes").innerHTML = notes.map(k => '<button type="button" data-note-day="' + k + '"><b>' + esc(longDate(k)) + "</b><span>" + esc(noteFor(k, person.id)) + "</span></button>").join("");
     $("export-text").textContent = "Send a summary of everyone's attendance for " + MONTHS[recM] + " " + recY + ".";
+    renderIncidents();
+  }
+  function incBadges(person, k) {
+    if (!person || person.role !== "Child") return "";
+    const types = [];
+    state.incidents.forEach(r => { if (r.childId === person.id && r.date === k && !types.includes(r.type)) types.push(r.type); });
+    if (!types.length) return "";
+    return '<span class="inc-badges" aria-hidden="true">' + types.slice(0, 3).map(t => '<span class="inc-badge">' + incIcon(t) + "</span>").join("") + "</span>";
   }
   function renderRecordsIfOpen() { if (currentView === "history") renderRecords(); }
   $("rec-person").addEventListener("change", ev => { recPerson = ev.target.value; renderRecords(); playList($("rec-stats")); });
@@ -2049,7 +2080,7 @@ h3.sec { font-size: 1.15rem; }
   $("backup-nudge").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
   $("open-settings").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
 
-  function renderAll() { renderIncidents(); renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderFeesIfOpen(); renderFeesBanner(); renderNudges(); }
+  function renderAll() { renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderFeesIfOpen(); renderFeesBanner(); renderNudges(); }
 
   // ----- PIN lock -----
   // A privacy lock for the screen. The PIN lives in this file, so it keeps out casual eyes, not a determined attacker.
