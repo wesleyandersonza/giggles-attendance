@@ -102,13 +102,20 @@ a { color: var(--accent); }
 .day.past { background: var(--past); color: var(--ink); cursor: pointer; }
 .day.past.weekend { color: var(--muted); }
 .day.today { background: var(--today); color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(31, 166, 74, .35); }
-.day.future { color: var(--muted); opacity: .45; cursor: default; }
+.day.future { color: var(--muted); opacity: .62; cursor: default; }
 .day.ph { background: var(--ph); color: var(--ph-ink); cursor: not-allowed; }
-.day.future.ph { opacity: .55; }
+.day.future.ph { opacity: .9; }
 .day:not(.future):not(.ph):active { transform: scale(.92); }
 .day .sch { position: absolute; top: 3px; right: 3px; width: 13px; height: 13px; }
 .day .sch svg { width: 13px; height: 13px; display: block; }
-.day .rec { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.day .rec { position: absolute; top: 5px; left: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.day .icons { position: absolute; bottom: 3px; left: 0; right: 0; display: flex; justify-content: center; gap: 1px; }
+.day .icons svg { width: 11px; height: 11px; }
+.day.future { cursor: pointer; }
+.day.closed { background: var(--ph); color: var(--ph-ink); cursor: pointer; opacity: 1; }
+.day.future.closed { opacity: .9; }
+.i-event { color: var(--r7); } .i-closed { color: var(--r1); } .i-viewing { color: var(--r6); } .i-leave { color: var(--r2); } .i-cake { color: var(--pink); }
+.day.today .icons svg, .day.closed .icons svg { color: #fff; }
 .day.today .rec { background: #fff; }
 .day.present { background: var(--good); color: #fff; }
 .day.absent { background: var(--absent); color: var(--absent-ink); }
@@ -179,6 +186,33 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .status-chip { display: inline-block; border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: .85rem; }
 .status-chip.in { background: var(--good-soft); color: var(--good); }
 .status-chip.out { background: var(--absent); color: var(--absent-ink); }
+.plan-list { display: grid; gap: 8px; }
+.plan-item { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 10px 12px; cursor: pointer; }
+.plan-item .pi { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--field); }
+.plan-item .pi svg { width: 20px; height: 20px; }
+.plan-item b { display: block; overflow-wrap: anywhere; }
+.plan-item span.when { font-size: .82rem; color: var(--muted); font-weight: 700; }
+.plan-item.past { opacity: .6; }
+.add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add-grid button { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 14px 10px; display: grid; justify-items: center; gap: 6px; font-weight: 800; cursor: pointer; transition: transform .18s var(--ease); }
+.add-grid button:active { transform: scale(.97); }
+.add-grid svg { width: 26px; height: 26px; }
+.icon-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.icon-pick button { border: 2px solid var(--line); background: var(--field); border-radius: 14px; height: 52px; display: grid; place-items: center; cursor: pointer; transition: border-color .2s, background-color .2s, transform .18s var(--ease); }
+.icon-pick button svg { width: 24px; height: 24px; }
+.icon-pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); transform: scale(1.04); }
+.calc { font-size: .92rem; padding: 10px 12px; border-radius: 12px; background: var(--good-soft); color: var(--good); font-weight: 800; }
+.calc.warn { background: var(--sun-soft); color: var(--warn); }
+.calc small { display: block; font-weight: 700; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.bday { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .92rem; }
+.bday b { font-variant-numeric: tabular-nums; }
+.bday .who { overflow-wrap: anywhere; }
+.bday.past { opacity: .55; }
+.bday.today-b { color: var(--pink); font-weight: 800; }
+.day-plans { display: grid; gap: 6px; }
+.day-plans div { display: flex; gap: 8px; align-items: center; font-size: .88rem; font-weight: 700; background: var(--field); border-radius: 12px; padding: 8px 10px; }
+.day-plans svg { width: 16px; height: 16px; flex: none; }
+.check-row .leave { display: block; font-size: .78rem; font-weight: 800; color: var(--r2); }
 .mini { border: 0; background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; }
 
 /* Records */
@@ -298,6 +332,22 @@ h3.sec { font-size: 1.15rem; }
   <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 21h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z M4 16c2 1.3 4 1.3 6 0s4-1.3 6 0 4 1.3 4 0 M12 12V8 M12 5.5c.9 0 1.5-.7 1.5-1.5 0-1-1.5-2.5-1.5-2.5S10.5 3 10.5 4c0 .8.6 1.5 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-balloon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a6 6 0 0 1 6 6c0 3.8-3.4 7-6 7s-6-3.2-6-7a6 6 0 0 1 6-6z"/><path d="M11 17.5h2M12 17.5c0 2-2 2.2-2 4"/></g></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g></symbol>
+  <symbol id="i-ball" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/></g></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0 0 18c1.2 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="15" cy="7.5" r=".8"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-8.7C1.7 8 3.6 4.5 7 4.5c2 0 3.3 1.2 5 3 1.7-1.8 3-3 5-3 3.4 0 5.3 3.5 4 6.8-2 4.3-9 8.7-9 8.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M15 3.5a5 5 0 0 0-4.6 6.9L3 17.8 6.2 21l7.4-7.4A5 5 0 0 0 20.5 9l-3 1-2.5-2.5 1-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="i-leave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v8a2 2 0 0 1-4 0"/></g></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
@@ -348,7 +398,21 @@ h3.sec { font-size: 1.15rem; }
         <span><i style="background:var(--ph)"></i>Public holiday</span>
         <span class="sch-icon"><svg><use href="#i-sun"/></svg><span style="color:var(--muted)">School holiday</span></span>
         <span><i style="background:var(--accent);width:8px;height:8px;border-radius:50%"></i>Register taken</span>
+        <span class="i-event"><svg><use href="#i-star"/></svg><span style="color:var(--muted)">Event</span></span>
+        <span class="i-closed"><svg><use href="#i-lock"/></svg><span style="color:var(--muted)">Closed</span></span>
+        <span class="i-viewing"><svg><use href="#i-eye"/></svg><span style="color:var(--muted)">Viewing</span></span>
+        <span class="i-leave"><svg><use href="#i-leave"/></svg><span style="color:var(--muted)">Annual leave</span></span>
+        <span class="i-cake"><svg><use href="#i-cake"/></svg><span style="color:var(--muted)">Birthday</span></span>
       </div>
+    </div>
+    <button class="add-btn" type="button" id="add-plan"><span aria-hidden="true">+</span>Add an event, closure, viewing or leave</button>
+    <div class="card" id="plans-card">
+      <h3 style="font-size:1.1rem;margin-bottom:8px">Coming up this month</h3>
+      <div class="plan-list" id="plans-month"></div>
+    </div>
+    <div class="card" id="bday-card">
+      <h3 style="font-size:1.1rem;margin-bottom:8px;display:flex;align-items:center;gap:8px"><svg class="i-cake" style="width:20px;height:20px"><use href="#i-cake"/></svg>Birthdays this month</h3>
+      <div class="hol-list" id="bday-list"></div>
     </div>
     <div class="card" id="hol-card">
       <h3 style="font-size:1.1rem;margin-bottom:8px">Holidays this month</h3>
@@ -368,10 +432,7 @@ h3.sec { font-size: 1.15rem; }
       <div class="list" id="child-list"></div>
     </div>
     <div id="reg-staff" class="screen" style="gap:12px" hidden>
-      <form class="inline-add" id="staff-add">
-        <input id="staff-name" placeholder="Add a staff member" required maxlength="60" aria-label="Staff member's name">
-        <button class="btn" type="submit">Add</button>
-      </form>
+      <button class="add-btn" type="button" id="add-staff"><span aria-hidden="true">+</span>Add a staff member</button>
       <div class="list" id="staff-list"></div>
     </div>
   </section>
@@ -427,6 +488,7 @@ h3.sec { font-size: 1.15rem; }
     <div class="sheet-head"><div><h2 id="day-title"></h2><p id="day-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
     <div class="step" id="step-ticks">
       <p class="muted" style="font-size:.88rem" id="day-help">Tick everyone who is here. Anyone left unticked is marked absent.</p>
+      <div class="day-plans" id="day-plans"></div>
       <p class="draft-note" id="day-draft" hidden>This register has been started but not submitted yet.</p>
       <p class="lock-note" id="day-locked" hidden></p>
       <div class="group-title"><span>Staff · <span class="count" id="staff-count"></span></span><button class="mini" type="button" data-all="staff">Tick all</button></div>
@@ -445,6 +507,72 @@ h3.sec { font-size: 1.15rem; }
       <button class="btn light" type="button" id="reasons-back">Back to the register</button>
     </div>
   </div>
+</div>
+
+<!-- PLAN DAY SHEET -->
+<div class="shade" id="planday-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="planday-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><div><h2 id="planday-title"></h2><p id="planday-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div class="plan-list" id="planday-list"></div>
+    <h3 class="sec" id="planday-add-title">Add to this day</h3>
+    <div class="add-grid" id="planday-add">
+      <button type="button" data-new="event"><svg class="i-event"><use href="#i-star"/></svg>Event</button>
+      <button type="button" data-new="closed"><svg class="i-closed"><use href="#i-lock"/></svg>Closed</button>
+      <button type="button" data-new="viewing"><svg class="i-viewing"><use href="#i-eye"/></svg>Viewing</button>
+      <button type="button" data-new="leave"><svg class="i-leave"><use href="#i-leave"/></svg>Annual leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAN FORM SHEET -->
+<div class="shade" id="plan-sheet" hidden>
+  <form class="sheet" id="plan-form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="plan-title">New event</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <label class="field" data-for="leave"><span>Staff member</span><select id="pl-staff"></select></label>
+    <label class="field" data-for="event closed"><span id="pl-title-label">Name of the event</span><input id="pl-title" maxlength="80"></label>
+    <label class="field" data-for="viewing"><span>Family name</span><input id="pl-family" maxlength="80" placeholder="For example, The Naidoo family"></label>
+    <div class="row2">
+      <label class="field"><span id="pl-from-label">From</span><input id="pl-from" type="date" required></label>
+      <label class="field" data-for="event closed leave"><span>To</span><input id="pl-to" type="date"></label>
+      <label class="field" data-for="viewing"><span>Time</span><input id="pl-time" type="time"></label>
+    </div>
+    <label class="field" data-for="viewing"><span>Contact number <span class="hint">(optional)</span></span><input id="pl-phone" type="tel" inputmode="tel" maxlength="20"></label>
+    <div class="calc" id="pl-calc" data-for="leave"></div>
+    <div class="field" data-for="event closed"><span>Icon</span><div class="icon-pick" id="pl-icons" role="group" aria-label="Icon"></div></div>
+    <label class="field"><span>Note <span class="hint">(optional)</span></span><textarea id="pl-note" maxlength="500" style="min-height:80px"></textarea></label>
+    <p class="note" id="pl-error" hidden></p>
+    <button class="btn" type="submit" id="pl-save">Save</button>
+    <div id="pl-del-wrap" hidden>
+      <button class="btn link" type="button" id="pl-del">Remove from the calendar</button>
+      <div class="row2" id="pl-del-confirm" hidden>
+        <button class="btn danger" type="button" id="pl-del-yes">Yes, remove</button>
+        <button class="btn light" type="button" id="pl-del-no">Keep</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- STAFF SHEET -->
+<div class="shade" id="staff-sheet" hidden>
+  <form class="sheet" id="staff-form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="staff-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="staff-title">Add a staff member</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div class="row2">
+      <label class="field"><span>First name</span><input id="st-first" required maxlength="60"></label>
+      <label class="field"><span>Surname</span><input id="st-last" maxlength="60"></label>
+    </div>
+    <label class="field"><span>Birthday</span><input id="st-birthday" type="date"></label>
+    <button class="btn" type="submit" id="st-save">Add staff member</button>
+    <div id="st-del-wrap" hidden>
+      <button class="btn link" type="button" id="st-del">Remove this staff member</button>
+      <div class="row2" id="st-del-confirm" hidden>
+        <button class="btn danger" type="button" id="st-del-yes">Yes, remove</button>
+        <button class="btn light" type="button" id="st-del-no">Keep</button>
+      </div>
+    </div>
+  </form>
 </div>
 
 <!-- NOTE SHEET -->
@@ -537,16 +665,7 @@ h3.sec { font-size: 1.15rem; }
       </div>
       <input type="file" id="restore-file" accept="application/json,.json" hidden>
     </div>
-    <div class="struct">
-      <h3 class="sec">Extra closed days</h3>
-      <p class="muted" style="font-size:.88rem">Public holidays are filled in for you. Add a day here if the government declares a new public holiday, so it shows in dark grey.</p>
-      <div class="list" id="extra-list" style="gap:6px"></div>
-      <div class="row2">
-        <input id="extra-date" type="date" aria-label="Date">
-        <input id="extra-name" placeholder="Name, e.g. Election day" maxlength="60" aria-label="Name of the day">
-      </div>
-      <button class="btn light" type="button" id="extra-add">Add closed day</button>
-    </div>
+    <p class="muted" style="font-size:.85rem">To close the school on a day that is not a public holiday, use "Add an event, closure, viewing or leave" on the Calendar tab and choose Closed.</p>
   </div>
 </div>
 
@@ -600,10 +719,25 @@ h3.sec { font-size: 1.15rem; }
     phCache[y] = out;
     return out;
   }
-  function holidayName(k) {
-    const extra = state.extraClosed[k];
-    if (extra) return extra;
-    return publicHolidays(parts(k).y)[k] || "";
+  function publicName(k) { return publicHolidays(parts(k).y)[k] || ""; }
+  // Public holidays and school closures: nobody attends, so no register is taken.
+  function holidayName(k) { return publicName(k) || closedName(k); }
+  function plansOn(k) { return state.plans.filter(p => k >= p.from && k <= (p.to || p.from)); }
+  function closedName(k) { const c = plansOn(k).find(p => p.type === "closed"); return c ? (c.title || "Closed") : ""; }
+  function onLeave(staffId, k) { return plansOn(k).some(p => p.type === "leave" && p.staffId === staffId); }
+  // Annual leave counts working days only: weekends, public holidays and school closures are not counted.
+  // School holidays are normal working days for staff, so they are counted.
+  function leaveDays(from, to) {
+    if (!from || !to || to < from) return { days: 0, skipped: [] };
+    let days = 0; const skipped = [];
+    for (let k = from; k <= to; k = addDays(k, 1)) {
+      const wd = weekday(k);
+      if (wd === 0 || wd === 6) continue;
+      const why = publicName(k) || closedName(k);
+      if (why) { skipped.push(shortDate(k) + " " + why); continue; }
+      days++;
+    }
+    return { days, skipped };
   }
 
   // ----- school holidays (Department of Basic Education calendars for public schools) -----
@@ -622,9 +756,9 @@ h3.sec { font-size: 1.15rem; }
   const DEFAULT_STAFF = ["Sarah", "David", "Chloe", "Nadine", "Magmoedah"];
   const state = {
     staff: DEFAULT_STAFF.map((n, i) => ({ id: "s-" + n.toLowerCase(), name: n, since: "2000-01-01", order: i })),
-    children: [], days: {}, extraClosed: {}, lastBackup: null
+    children: [], days: {}, plans: [], lastBackup: null
   };
-  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, extraClosed: state.extraClosed, lastBackup: state.lastBackup }; }
+  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, plans: state.plans, lastBackup: state.lastBackup }; }
   function persist(msg) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); if (msg) toast(msg); }
     catch (e) { showStatus("The change could not be saved on this phone. Make a backup straight away."); }
@@ -633,13 +767,20 @@ h3.sec { font-size: 1.15rem; }
     if (Array.isArray(d.staff)) state.staff = d.staff;
     state.children = Array.isArray(d.children) ? d.children : [];
     state.days = d.days && typeof d.days === "object" ? d.days : {};
-    state.extraClosed = d.extraClosed && typeof d.extraClosed === "object" ? d.extraClosed : {};
+    state.plans = Array.isArray(d.plans) ? d.plans : [];
+    // Closed days added in the old settings screen become "Closed" calendar entries.
+    if (d.extraClosed && typeof d.extraClosed === "object") {
+      Object.keys(d.extraClosed).forEach(k => {
+        if (!state.plans.some(p => p.type === "closed" && p.from === k)) state.plans.push({ id: "p-" + uid(), type: "closed", from: k, to: k, title: d.extraClosed[k] || "Closed", icon: "lock", createdAt: new Date().toISOString() });
+      });
+    }
     state.lastBackup = d.lastBackup || null;
   }
   function childName(c) { return ((c.firstName || "") + " " + (c.familyName || "")).trim(); }
   function sortedChildren() { return [...state.children].sort((a, b) => (a.firstName || "").localeCompare(b.firstName || "") || (a.familyName || "").localeCompare(b.familyName || "")); }
+  function staffName(s) { return ((s.name || "") + " " + (s.surname || "")).trim() || "Staff member"; }
   function people() {
-    return state.staff.map(s => ({ id: s.id, name: s.name, role: "Staff", since: s.since || "2000-01-01" }))
+    return state.staff.map(s => ({ id: s.id, name: staffName(s), role: "Staff", since: s.since || "2000-01-01" }))
       .concat(sortedChildren().map(c => ({ id: c.id, name: childName(c), role: "Child", since: c.since || "2000-01-01" })));
   }
   // ----- register status -----
@@ -695,50 +836,86 @@ h3.sec { font-size: 1.15rem; }
     el.classList.remove("slide-next", "slide-prev"); void el.offsetWidth;
     el.classList.add(dir > 0 ? "slide-next" : "slide-prev");
   }
+  function birthdaysOn(k) {
+    const md = k.slice(5);
+    return state.children.filter(c => c.birthday && c.birthday.slice(5) === md).map(c => childName(c))
+      .concat(state.staff.filter(s => s.birthday && s.birthday.slice(5) === md).map(s => staffName(s)));
+  }
   function renderCalendar(dir) {
+    today = todayKey();
     $("cal-title").textContent = MONTHS[calM] + " " + calY;
     const html = monthCells(calY, calM).map(k => {
       if (!k) return '<span class="day blank"></span>';
-      const ph = holidayName(k), sh = schoolHoliday(k), d = parts(k).d, wd = weekday(k);
+      const ph = publicName(k), closed = closedName(k), sh = schoolHoliday(k), d = parts(k).d, wd = weekday(k);
       const cls = ["day"];
-      let state_ = k === today ? "today" : k < today ? "past" : "future";
-      cls.push(state_);
+      const when = k === today ? "today" : k < today ? "past" : "future";
+      cls.push(when);
       if (wd === 0 || wd === 6) cls.push("weekend");
-      if (ph) cls.push("ph");
-      const rec = isTaken(k) && !ph ? '<span class="rec" aria-hidden="true"></span>' : "";
-      const icon = sh && !ph ? '<span class="sch sch-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>' : "";
-      const label = longDate(k) + (ph ? ", " + ph + ", closed" : "") + (sh && !ph ? ", " + sh : "") + (state_ === "future" ? ", not open yet" : "") + (isTaken(k) ? ", register taken" : state.days[k] ? ", register started" : "");
-      const disabled = ph || state_ === "future";
-      return '<button type="button" class="' + cls.join(" ") + '" data-day="' + k + '" aria-label="' + esc(label) + '"' + (disabled ? " disabled" : "") + ">" + d + icon + rec + "</button>";
+      if (ph) cls.push("ph"); else if (closed) cls.push("closed");
+      const rec = isTaken(k) && !ph && !closed ? '<span class="rec" aria-hidden="true"></span>' : "";
+      const sun = sh && !ph && !closed ? '<span class="sch sch-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>' : "";
+      const dayPlans = plansOn(k);
+      const types = [];
+      dayPlans.forEach(p => { if (!types.some(t => t.type === p.type)) types.push(p); });
+      const bdays = birthdaysOn(k);
+      let icons = types.slice(0, 3).map(p => planIcon(p, true)).join("");
+      if (bdays.length && types.length < 3) icons += '<svg class="i-cake"><use href="#i-cake"/></svg>';
+      const iconRow = icons ? '<span class="icons" aria-hidden="true">' + icons + "</span>" : "";
+      let label = longDate(k);
+      if (ph) label += ", " + ph + ", closed";
+      else if (closed) label += ", school closed: " + closed;
+      if (sh && !ph) label += ", " + sh;
+      dayPlans.filter(p => p.type !== "closed").forEach(p => { label += ", " + planTitle(p); });
+      if (bdays.length) label += ", birthday: " + bdays.join(", ");
+      if (isTaken(k)) label += ", register taken"; else if (state.days[k]) label += ", register started";
+      return '<button type="button" class="' + cls.join(" ") + '" data-day="' + k + '" aria-label="' + esc(label) + '"' + (ph ? " disabled" : "") + ">" + d + sun + rec + iconRow + "</button>";
     }).join("");
     const grid = $("cal-grid");
     grid.innerHTML = html;
     animateGrid(grid, dir);
-    // holidays this month
-    const list = [];
-    monthCells(calY, calM).forEach(k => {
-      if (!k) return;
-      const ph = holidayName(k);
-      if (ph) list.push('<div><b>' + shortDate(k) + "</b><span>" + esc(ph) + ' <span class="muted">· public holiday</span></span></div>');
-    });
-    const ranges = SCHOOL_HOLIDAYS.filter(h => h[0] <= key(calY, calM, 31) && h[1] >= key(calY, calM, 1));
-    ranges.forEach(h => {
-      const from = h[0] < key(calY, calM, 1) ? "" : shortDate(h[0]);
-      const to = h[1] > key(calY, calM, 31) ? "" : shortDate(h[1]);
-      const when = h[0] === h[1] ? shortDate(h[0]) : (from || "Until") + (from && to ? " – " : " ") + (to || "onwards");
-      list.push('<div><b class="sch-icon" style="min-width:auto"><svg style="width:14px;height:14px;vertical-align:-2px"><use href="#i-sun"/></svg></b><span>' + esc(h[2]) + ' <span class="muted">· ' + esc(when.trim()) + "</span></span></div>");
-    });
-    if (!SCHOOL_YEARS.includes(calY)) list.push('<div class="muted">School holiday dates for ' + calY + " are not in the app yet.</div>");
-    $("hol-list").innerHTML = list.join("") || '<div class="muted">No holidays this month.</div>';
+    renderMonthLists();
     renderToday();
   }
+  function renderMonthLists() {
+    const first = key(calY, calM, 1), last = key(calY, calM, new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate());
+    // plans
+    const plans = state.plans.filter(p => p.from <= last && (p.to || p.from) >= first).sort((a, b) => a.from.localeCompare(b.from) || (a.time || "").localeCompare(b.time || ""));
+    $("plans-month").innerHTML = plans.map(p => planItem(p)).join("") || '<p class="muted" style="font-size:.9rem">Nothing planned this month. Tap a future day, or the button above, to add something.</p>';
+    // birthdays
+    const list = [];
+    state.children.forEach(c => { if (c.birthday && parts(c.birthday).m === calM) list.push({ k: key(calY, calM, parts(c.birthday).d), name: childName(c), born: parts(c.birthday).y, role: "child" }); });
+    state.staff.forEach(s => { if (s.birthday && parts(s.birthday).m === calM) list.push({ k: key(calY, calM, parts(s.birthday).d), name: staffName(s), born: parts(s.birthday).y, role: "staff" }); });
+    list.sort((a, b) => a.k.localeCompare(b.k) || a.name.localeCompare(b.name));
+    $("bday-list").innerHTML = list.map(b => {
+      const age = calY - b.born;
+      const cls = "bday" + (b.k === today ? " today-b" : b.k < today ? " past" : "");
+      const what = b.role === "child" && age > 0 ? "turns " + age : b.role === "staff" ? "staff birthday" : "birthday";
+      return '<div class="' + cls + '"><b>' + shortDate(b.k) + '</b><span class="who">' + esc(b.name) + '</span><span class="muted" style="font-weight:700;font-size:.82rem">' + (b.k === today ? "Today!" : what) + "</span></div>";
+    }).join("") || '<div class="muted">No birthdays this month. Add birthdays in the register.</div>';
+    // holidays
+    const hol = [];
+    monthCells(calY, calM).forEach(k => {
+      if (!k) return;
+      const ph = publicName(k);
+      if (ph) hol.push('<div><b>' + shortDate(k) + "</b><span>" + esc(ph) + ' <span class="muted">· public holiday</span></span></div>');
+    });
+    SCHOOL_HOLIDAYS.filter(h => h[0] <= last && h[1] >= first).forEach(h => {
+      const from = h[0] < first ? "" : shortDate(h[0]);
+      const to = h[1] > last ? "" : shortDate(h[1]);
+      const when = h[0] === h[1] ? shortDate(h[0]) : (from || "Until") + (from && to ? " – " : " ") + (to || "onwards");
+      hol.push('<div><b class="sch-icon" style="min-width:auto"><svg style="width:14px;height:14px;vertical-align:-2px"><use href="#i-sun"/></svg></b><span>' + esc(h[2]) + ' <span class="muted">· ' + esc(when.trim()) + "</span></span></div>");
+    });
+    if (!SCHOOL_YEARS.includes(calY)) hol.push('<div class="muted">School holiday dates for ' + calY + " are not in the app yet.</div>");
+    $("hol-list").innerHTML = hol.join("") || '<div class="muted">No holidays this month.</div>';
+  }
+
   function renderToday() {
     today = todayKey();
     $("today-date").textContent = longDate(today);
     const ph = holidayName(today), sh = schoolHoliday(today);
     $("today-label").textContent = ph ? "Today · " + ph : sh ? "Today · " + sh : "Today";
     $("open-today").hidden = !!ph;
-    if (ph) { $("today-summary").textContent = "The school is closed for the public holiday."; return; }
+    if (ph) { $("today-summary").textContent = publicName(today) ? "The school is closed for the public holiday." : "The school is closed today."; return; }
     if (isTaken(today)) {
       const s = countFor(today);
       $("today-summary").textContent = s.staffIn + " of " + s.staffAll + " staff and " + s.kidsIn + " of " + s.kidsAll + " children are marked present.";
@@ -758,7 +935,11 @@ h3.sec { font-size: 1.15rem; }
   }
   $("cal-prev").addEventListener("click", () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCalendar(-1); });
   $("cal-next").addEventListener("click", () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar(1); });
-  $("cal-grid").addEventListener("click", ev => { const b = ev.target.closest("[data-day]"); if (b && !b.disabled) openDay(b.dataset.day); });
+  $("cal-grid").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-day]"); if (!b || b.disabled) return;
+    const k = b.dataset.day;
+    if (k > todayKey() || closedName(k)) openPlanDay(k); else openDay(k);
+  });
   $("open-today").addEventListener("click", () => openDay(todayKey()));
 
   // ----- day register -----
@@ -789,6 +970,7 @@ h3.sec { font-size: 1.15rem; }
     return '<button type="button" class="check-row' + (on ? " on" : "") + (view ? " view" : "") + '" data-person="' + esc(p.id) + '" role="checkbox" aria-checked="' + on + '"' + (view ? ' aria-disabled="true"' : "") + ">" +
       '<span class="box"><svg><use href="#i-check"/></svg></span>' +
       '<span class="who"><b>' + esc(p.name) + (extra || "") + "</b>" + (p.sub ? "<span>" + esc(p.sub) + "</span>" : "") +
+      (p.leave ? '<span class="leave">On annual leave</span>' : "") +
       (!on && reason ? '<span class="reason">' + esc(reason) + "</span>" : "") + "</span>" +
       '<span class="state">' + (on ? "Present" : "Absent") + "</span></button>";
   }
@@ -797,10 +979,11 @@ h3.sec { font-size: 1.15rem; }
     const rec = state.days[k], view = dayMode === "view";
     const staff = state.staff;
     const kids = sortedChildren();
-    $("day-staff").innerHTML = staff.map(s => rowHtml({ id: s.id, name: s.name }, work.present.has(s.id), "", isTaken(k) ? work.reasons[s.id] : "")).join("") || '<p class="muted">No staff added yet.</p>';
+    $("day-staff").innerHTML = staff.map(s => rowHtml({ id: s.id, name: staffName(s), leave: onLeave(s.id, k) }, work.present.has(s.id), "", isTaken(k) ? work.reasons[s.id] : "")).join("") || '<p class="muted">No staff added yet.</p>';
     $("day-children").innerHTML = kids.map(c => rowHtml({ id: c.id, name: childName(c), sub: c.enrolment }, work.present.has(c.id),
       isBirthday(c, k) ? '<span class="cake"><svg><use href="#i-cake"/></svg>Birthday</span>' : "")).join("") ||
       '<p class="muted">No children registered yet. Add them on the Register tab.</p>';
+    $("day-plans").innerHTML = plansOn(k).filter(p => p.type !== "closed").map(p => "<div>" + planIcon(p) + "<span>" + esc(planTitle(p)) + "</span></div>").join("");
     document.querySelectorAll("#day-sheet [data-all]").forEach(b => { b.hidden = view; });
     $("day-help").hidden = view;
     $("day-draft").hidden = !(rec && !isTaken(k));
@@ -850,9 +1033,10 @@ h3.sec { font-size: 1.15rem; }
     const absent = absentStaff();
     if (!absent.length) { finishRegister(); return; }
     $("reason-list").innerHTML = absent.map(s =>
-      '<label class="reason-row" data-staff="' + esc(s.id) + '"><b>' + esc(s.name) + "</b>" +
-      '<select aria-label="Reason ' + esc(s.name) + ' is absent"><option value="">Choose a reason</option>' +
-      REASONS.map(r => "<option" + (work.reasons[s.id] === r ? " selected" : "") + ">" + r + "</option>").join("") + "</select></label>").join("");
+      '<label class="reason-row" data-staff="' + esc(s.id) + '"><b>' + esc(staffName(s)) + "</b>" +
+      '<select aria-label="Reason ' + esc(staffName(s)) + ' is absent"><option value="">Choose a reason</option>' +
+      REASONS.map(r => "<option" + ((work.reasons[s.id] || (onLeave(s.id, openDayKey) ? "Annual leave" : "")) === r ? " selected" : "") + ">" + r + "</option>").join("") + "</select></label>").join("");
+    absent.forEach(s => { if (!work.reasons[s.id] && onLeave(s.id, openDayKey)) work.reasons[s.id] = "Annual leave"; });
     $("reason-missing").hidden = true;
     $("reasons-save").textContent = isTaken(openDayKey) ? "Save changes" : "Submit register";
     showStep("reasons", true);
@@ -907,6 +1091,7 @@ h3.sec { font-size: 1.15rem; }
       if (s.hidden || s.classList.contains("closing")) return;
       if (s.id === "day-sheet") { openDayKey = null; work = null; renderCalendar(0); renderRecordsIfOpen(); }
       if (s.id === "note-sheet") { noteCtx = null; }
+      if (s.id === "plan-sheet") { editingPlan = null; }
       if (reduceMotion) { s.hidden = true; return; }
       s.classList.add("closing");
       setTimeout(() => { s.hidden = true; s.classList.remove("closing"); }, 260);
@@ -947,12 +1132,14 @@ h3.sec { font-size: 1.15rem; }
         '<span class="pill ' + (c.enrolment === "Aftercare" ? "aftercare" : "school") + '">' + esc(c.enrolment || "School") + "</span>" +
         guardianList(c) + "</div>";
     }).join("") : '<div class="empty"><strong>No children registered yet</strong>Tap "Register a child" to add the first one. They will then appear in the daily register.</div>';
-    $("staff-list").innerHTML = state.staff.map(s =>
-      '<div class="item" style="cursor:default"><div class="name">' + esc(s.name) + "</div>" +
-      (confirmStaff === s.id
-        ? '<div style="display:flex;gap:6px"><button class="mini" type="button" style="color:#fff;background:var(--bad)" data-staff-del-yes="' + esc(s.id) + '">Remove</button><button class="mini" type="button" data-staff-del-no>Keep</button></div>'
-        : '<button class="mini" type="button" style="color:var(--bad)" data-staff-del="' + esc(s.id) + '">Remove</button>') + "</div>").join("") ||
-      '<div class="empty"><strong>No staff yet</strong>Add a staff member above.</div>';
+    const yr = parts(todayKey()).y;
+    $("staff-list").innerHTML = state.staff.map(s => {
+      const booked = state.plans.filter(p => p.type === "leave" && p.staffId === s.id && p.from.slice(0, 4) === String(yr)).reduce((t, p) => t + leaveDays(p.from, p.to || p.from).days, 0);
+      return '<div class="item" role="button" tabindex="0" data-staff-edit="' + esc(s.id) + '"><div><div class="name">' + esc(staffName(s)) + "</div>" +
+        '<div class="meta">' + (s.birthday ? "Birthday " + esc(shortDate(s.birthday)) : "No birthday added") + "</div>" +
+        '<div class="meta">Annual leave booked in ' + yr + ": " + booked + (booked === 1 ? " day" : " days") + "</div></div>" +
+        '<span class="pill">Staff</span></div>';
+    }).join("") || '<div class="empty"><strong>No staff yet</strong>Tap "Add a staff member" to add someone.</div>';
   }
   function guardianList(c) {
     const gs = (c.guardians || []).filter(g => g.name || g.phone);
@@ -966,18 +1153,41 @@ h3.sec { font-size: 1.15rem; }
       (gs.some(g => g.password) ? '<button type="button" class="reveal" style="justify-self:start" data-reveal="' + esc(c.id) + '">' + (shown ? "Hide passwords" : "Show passwords") + "</button>" : "") +
       "</div>";
   }
-  let confirmStaff = null;
-  $("staff-add").addEventListener("submit", ev => {
+  // ----- staff details -----
+  let editingStaff = null;
+  function openStaff(s) {
+    editingStaff = s || null;
+    $("staff-form").reset();
+    $("st-first").value = s ? s.name || "" : "";
+    $("st-last").value = s ? s.surname || "" : "";
+    $("st-birthday").value = s ? s.birthday || "" : "";
+    $("staff-title").textContent = s ? "Edit " + (s.name || "staff member") : "Add a staff member";
+    $("st-save").textContent = s ? "Save changes" : "Add staff member";
+    $("st-del-wrap").hidden = !s; $("st-del").hidden = false; $("st-del-confirm").hidden = true;
+    openSheet("staff-sheet");
+    if (!s) setTimeout(() => $("st-first").focus(), 60);
+  }
+  $("add-staff").addEventListener("click", () => openStaff(null));
+  $("staff-list").addEventListener("click", ev => { const it = ev.target.closest("[data-staff-edit]"); if (it) openStaff(state.staff.find(s => s.id === it.dataset.staffEdit)); });
+  $("staff-list").addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches(".item")) { ev.preventDefault(); ev.target.click(); } });
+  $("staff-form").addEventListener("submit", ev => {
     ev.preventDefault();
-    const n = $("staff-name").value.trim(); if (!n) return;
-    state.staff.push({ id: "s-" + uid(), name: n, since: todayKey() });
-    $("staff-add").reset(); persist("Staff member added"); renderAll();
+    const first = $("st-first").value.trim(); if (!first) return;
+    if (editingStaff) {
+      Object.assign(editingStaff, { name: first, surname: $("st-last").value.trim(), birthday: $("st-birthday").value || "" });
+      persist("Saved");
+    } else {
+      state.staff.push({ id: "s-" + uid(), name: first, surname: $("st-last").value.trim(), birthday: $("st-birthday").value || "", since: todayKey() });
+      persist("Staff member added");
+    }
+    closeSheets(); renderAll();
   });
-  $("staff-list").addEventListener("click", ev => {
-    const d = ev.target.closest("[data-staff-del]"); if (d) { confirmStaff = d.dataset.staffDel; renderRegister(); return; }
-    if (ev.target.closest("[data-staff-del-no]")) { confirmStaff = null; renderRegister(); return; }
-    const y = ev.target.closest("[data-staff-del-yes]");
-    if (y) { state.staff = state.staff.filter(s => s.id !== y.dataset.staffDelYes); confirmStaff = null; persist("Staff member removed"); renderAll(); }
+  $("st-del").addEventListener("click", () => { $("st-del").hidden = true; $("st-del-confirm").hidden = false; });
+  $("st-del-no").addEventListener("click", () => { $("st-del").hidden = false; $("st-del-confirm").hidden = true; });
+  $("st-del-yes").addEventListener("click", () => {
+    if (!editingStaff) return;
+    state.staff = state.staff.filter(s => s.id !== editingStaff.id);
+    persist("Staff member removed"); closeSheets(); renderAll();
   });
 
   // child form
@@ -1111,6 +1321,141 @@ h3.sec { font-size: 1.15rem; }
     if (!editing) return;
     state.children = state.children.filter(c => c.id !== editing.id);
     persist("Removed from the register"); closeSheets(); renderAll();
+  });
+
+  // ----- calendar plans: events, closures, viewings and annual leave -----
+  const PLAN_ICONS = {
+    event: ["star", "balloon", "music", "ball", "bus", "palette", "book", "heart"],
+    closed: ["lock", "home", "wrench", "bolt", "drop", "flag", "book", "bus"]
+  };
+  const TYPE_NAMES = { event: "Event", closed: "Closed", viewing: "Viewing", leave: "Annual leave" };
+  function planIconId(p) { return p.type === "viewing" ? "eye" : p.type === "leave" ? "leave" : (p.icon || (p.type === "closed" ? "lock" : "star")); }
+  function planIcon(p, small) { return '<svg class="i-' + p.type + '"' + (small ? "" : ' style="width:20px;height:20px"') + '><use href="#i-' + planIconId(p) + '"/></svg>'; }
+  function planTitle(p) {
+    if (p.type === "viewing") return "Viewing: " + (p.family || "family") + (p.time ? " at " + p.time : "");
+    if (p.type === "leave") { const s = state.staff.find(x => x.id === p.staffId); return (s ? staffName(s) : "Staff member") + " on annual leave"; }
+    if (p.type === "closed") return "Closed: " + (p.title || "school closed");
+    return p.title || "Event";
+  }
+  function planWhen(p) {
+    const to = p.to || p.from;
+    let w = p.from === to ? shortDate(p.from) : shortDate(p.from) + " – " + shortDate(to);
+    if (p.type === "viewing" && p.time) w += " · " + p.time;
+    if (p.type === "leave") { const n = leaveDays(p.from, to).days; w += " · " + n + (n === 1 ? " leave day" : " leave days"); }
+    return w;
+  }
+  function planItem(p) {
+    const past = (p.to || p.from) < todayKey();
+    return '<button type="button" class="plan-item' + (past ? " past" : "") + '" data-plan="' + esc(p.id) + '"><span class="pi">' + planIcon(p) + "</span><span><b>" + esc(planTitle(p)) + '</b><span class="when">' + esc(planWhen(p)) + "</span>" +
+      (p.note ? '<span class="when" style="display:block;font-weight:600">' + esc(p.note) + "</span>" : "") + "</span></button>";
+  }
+  let planDayKey = null, editingPlan = null, planType = "event";
+  function openPlanDay(k) {
+    planDayKey = k || null;
+    $("planday-title").textContent = k ? longDate(k) : "Add to the calendar";
+    const sh = k ? schoolHoliday(k) : "";
+    $("planday-sub").textContent = k ? ((k > todayKey() ? "Future day" : k === todayKey() ? "Today" : "Past day") + (sh ? " · " + sh : "")) : "Choose what you want to add.";
+    const list = k ? plansOn(k) : [];
+    $("planday-list").innerHTML = list.map(planItem).join("");
+    $("planday-add-title").textContent = k ? (list.length ? "Add something else" : "Add to this day") : "What would you like to add?";
+    $("planday-add").hidden = !!(k && k < todayKey());
+    $("planday-add-title").hidden = !!(k && k < todayKey());
+    openSheet("planday-sheet");
+    playList($("planday-add"));
+  }
+  $("add-plan").addEventListener("click", () => openPlanDay(null));
+  function switchSheet(fromId) { const s = $(fromId); s.hidden = true; s.classList.remove("closing"); }
+  $("planday-add").addEventListener("click", ev => { const b = ev.target.closest("[data-new]"); if (b) { switchSheet("planday-sheet"); openPlan(null, b.dataset.new, planDayKey); } });
+  $("planday-list").addEventListener("click", ev => { const b = ev.target.closest("[data-plan]"); if (b) { switchSheet("planday-sheet"); openPlan(state.plans.find(p => p.id === b.dataset.plan)); } });
+  $("plans-month").addEventListener("click", ev => { const b = ev.target.closest("[data-plan]"); if (b) openPlan(state.plans.find(p => p.id === b.dataset.plan)); });
+
+  function showPlanFields() {
+    document.querySelectorAll("#plan-form [data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(planType); });
+    $("pl-title-label").textContent = planType === "closed" ? "Reason for closing" : "Name of the event";
+    $("pl-title").placeholder = planType === "closed" ? "For example, Staff training day" : "For example, Sports day";
+    $("pl-from-label").textContent = planType === "viewing" ? "Date" : "From";
+  }
+  function renderIconPick(selected) {
+    const ids = PLAN_ICONS[planType] || [];
+    $("pl-icons").innerHTML = ids.map(id => '<button type="button" class="i-' + planType + '" data-icon="' + id + '" aria-pressed="' + (id === selected) + '" aria-label="' + id + ' icon"><svg><use href="#i-' + id + '"/></svg></button>').join("");
+  }
+  function selectedIcon() { const b = $("pl-icons").querySelector('[aria-pressed="true"]'); return b ? b.dataset.icon : (PLAN_ICONS[planType] || ["star"])[0]; }
+  $("pl-icons").addEventListener("click", ev => { const b = ev.target.closest("[data-icon]"); if (!b) return; $("pl-icons").querySelectorAll("[data-icon]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  function updateLeaveCalc() {
+    if (planType !== "leave") return;
+    const from = $("pl-from").value, to = $("pl-to").value || from;
+    const box = $("pl-calc");
+    if (!from) { box.className = "calc warn"; box.textContent = "Choose the first day of leave."; return; }
+    if (to < from) { box.className = "calc warn"; box.textContent = "The last day must be on or after the first day."; return; }
+    const r = leaveDays(from, to);
+    box.className = "calc" + (r.days ? "" : " warn");
+    box.innerHTML = (r.days ? r.days + (r.days === 1 ? " annual leave day" : " annual leave days") : "No working days in these dates") +
+      "<small>Weekends, public holidays and days the school is closed are not counted. School holidays are counted." + (r.skipped.length ? " Not counted: " + esc(r.skipped.join(", ")) + "." : "") + "</small>";
+  }
+  ["pl-from", "pl-to"].forEach(id => $(id).addEventListener("change", () => {
+    if (id === "pl-from" && (!$("pl-to").value || $("pl-to").value < $("pl-from").value)) $("pl-to").value = $("pl-from").value;
+    updateLeaveCalc();
+  }));
+  function openPlan(p, type, day) {
+    editingPlan = p || null;
+    planType = p ? p.type : type;
+    $("plan-form").reset();
+    const t = todayKey();
+    $("pl-error").hidden = true;
+    $("pl-staff").innerHTML = '<option value="">Choose a staff member</option>' + state.staff.map(s => '<option value="' + esc(s.id) + '">' + esc(staffName(s)) + "</option>").join("");
+    const start = p ? p.from : (day && day >= t ? day : t);
+    $("pl-from").value = start; $("pl-to").value = p ? (p.to || p.from) : start;
+    $("pl-from").min = p && p.from < t ? "" : t; $("pl-to").min = $("pl-from").min;
+    $("pl-title").value = p ? p.title || "" : "";
+    $("pl-family").value = p ? p.family || "" : "";
+    $("pl-time").value = p ? p.time || "" : "";
+    $("pl-phone").value = p ? p.phone || "" : "";
+    $("pl-note").value = p ? p.note || "" : "";
+    $("pl-staff").value = p ? p.staffId || "" : "";
+    showPlanFields();
+    renderIconPick(p ? p.icon : (PLAN_ICONS[planType] || [])[0]);
+    updateLeaveCalc();
+    $("plan-title").textContent = (p ? "Edit " : "New ") + (planType === "leave" ? "annual leave" : TYPE_NAMES[planType].toLowerCase()) + (planType === "closed" && !p ? " day" : "");
+    $("pl-save").textContent = p ? "Save changes" : "Add to the calendar";
+    $("pl-del-wrap").hidden = !p; $("pl-del").hidden = false; $("pl-del-confirm").hidden = true;
+    openSheet("plan-sheet");
+  }
+  $("plan-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const err = msg => { $("pl-error").textContent = msg; $("pl-error").hidden = false; };
+    const from = $("pl-from").value, to = planType === "viewing" ? from : ($("pl-to").value || from);
+    const t = todayKey();
+    if (!from) return err("Choose a date.");
+    if (to < from) return err("The end date must be on or after the start date.");
+    if (!editingPlan && from < t) return err("Choose today or a future date.");
+    const plan = { id: editingPlan ? editingPlan.id : "p-" + uid(), type: planType, from, to, note: $("pl-note").value.trim(), createdAt: editingPlan ? editingPlan.createdAt : new Date().toISOString() };
+    if (planType === "event" || planType === "closed") {
+      plan.title = $("pl-title").value.trim();
+      if (!plan.title) return err(planType === "closed" ? "Add a reason for closing." : "Add a name for the event.");
+      plan.icon = selectedIcon();
+    }
+    if (planType === "viewing") {
+      plan.family = $("pl-family").value.trim(); plan.time = $("pl-time").value; plan.phone = $("pl-phone").value.trim();
+      if (!plan.family) return err("Add the family's name.");
+      if (!plan.time) return err("Add the time of the viewing.");
+    }
+    if (planType === "leave") {
+      plan.staffId = $("pl-staff").value;
+      if (!plan.staffId) return err("Choose the staff member.");
+      if (!leaveDays(from, to).days) return err("These dates have no working days, so no leave is needed.");
+    }
+    const i = state.plans.findIndex(x => x.id === plan.id);
+    if (i >= 0) state.plans[i] = plan; else state.plans.push(plan);
+    persist(editingPlan ? "Saved" : "Added to the calendar");
+    closeSheets(); renderAll();
+  });
+  $("pl-staff").addEventListener("change", updateLeaveCalc);
+  $("pl-del").addEventListener("click", () => { $("pl-del").hidden = true; $("pl-del-confirm").hidden = false; });
+  $("pl-del-no").addEventListener("click", () => { $("pl-del").hidden = false; $("pl-del-confirm").hidden = true; });
+  $("pl-del-yes").addEventListener("click", () => {
+    if (!editingPlan) return;
+    state.plans = state.plans.filter(p => p.id !== editingPlan.id);
+    persist("Removed from the calendar"); closeSheets(); renderAll();
   });
 
   // ----- records -----
@@ -1284,7 +1629,8 @@ h3.sec { font-size: 1.15rem; }
       if (!d || d.app !== "giggles-attendance") { toast("That file is not an attendance backup"); return; }
       pendingRestore = d;
       const n = (d.children || []).length, days = Object.keys(d.days || {}).length;
-      $("restore-text").textContent = "This backup has " + n + (n === 1 ? " child" : " children") + " and " + days + (days === 1 ? " day" : " days") + " of registers. It will replace everything in the app now.";
+      const pl = (d.plans || []).length;
+      $("restore-text").textContent = "This backup has " + n + (n === 1 ? " child" : " children") + " and " + days + (days === 1 ? " day" : " days") + " of registers" + (pl ? " and " + pl + " calendar " + (pl === 1 ? "entry" : "entries") : "") + ". It will replace everything in the app now.";
       $("restore-confirm").hidden = false;
     });
     ev.target.value = "";
@@ -1296,27 +1642,14 @@ h3.sec { font-size: 1.15rem; }
     persist("Data restored"); renderAll(); showLastBackup();
   });
 
-  // ----- extra closed days -----
-  function renderExtra() {
-    const ks = Object.keys(state.extraClosed).sort();
-    $("extra-list").innerHTML = ks.map(k => '<div class="item" style="cursor:default"><div><div class="name" style="font-size:.95rem">' + esc(state.extraClosed[k]) + '</div><div class="meta">' + esc(longDate(k)) + '</div></div><button class="mini" type="button" style="color:var(--bad)" data-extra-del="' + k + '">Remove</button></div>').join("") || '<p class="muted" style="font-size:.88rem">No extra days added.</p>';
-  }
-  $("extra-add").addEventListener("click", () => {
-    const k = $("extra-date").value, n = $("extra-name").value.trim();
-    if (!k) { toast("Choose a date"); return; }
-    state.extraClosed[k] = n || "Closed"; $("extra-date").value = ""; $("extra-name").value = "";
-    persist("Closed day added"); renderExtra(); renderCalendar(0);
-  });
-  $("extra-list").addEventListener("click", ev => { const b = ev.target.closest("[data-extra-del]"); if (b) { delete state.extraClosed[b.dataset.extraDel]; persist("Removed"); renderExtra(); renderCalendar(0); } });
-  $("open-settings").addEventListener("click", () => { showLastBackup(); renderExtra(); openSheet("settings-sheet"); });
-
   // ----- nudges -----
   function renderNudges() {
     const has = state.children.length || Object.keys(state.days).length;
     const old = !state.lastBackup || (Date.now() - new Date(state.lastBackup).getTime()) > 14 * 864e5;
     $("backup-nudge").hidden = !(has && old);
   }
-  $("backup-nudge").addEventListener("click", () => { showLastBackup(); renderExtra(); openSheet("settings-sheet"); });
+  $("backup-nudge").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
+  $("open-settings").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
 
   function renderAll() { renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderNudges(); }
 
