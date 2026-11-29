@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Giggles Attendance</title>
-<meta name="theme-color" content="#fbf8f4">
+<meta name="theme-color" content="#ecf5e8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Attendance">
@@ -16,18 +16,18 @@
 @font-face { font-family: "Nunito Sans"; src: url("fonts/nunitosans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 /* Layout: a phone-width column, a bottom tab bar (Calendar, Register, Records) and sheets that slide up. */
 :root {
-  --bg: #fbf8f4;
+  --bg: #ecf5e8;
   --surface: #ffffff;
   --ink: #2b2230;
   --muted: #6f636a;
-  --line: #ece4dc;
+  --line: #dbe6d4;
   --accent: #1e4fa3;
   --accent-ink: #ffffff;
   --pink: #e4127e;
   --good: #1a8a46;
-  --good-soft: #e2f5e9;
+  --good-soft: #d4efdc;
   --today: #1fa64a;
-  --past: #ece7e2;
+  --past: #e3e6e0;
   --ph: #5b5157;
   --ph-ink: #ffffff;
   --absent: #f6d4d0;
@@ -36,7 +36,7 @@
   --sun-soft: #fff4c7;
   --warn: #9a5b00;
   --bad: #c62828;
-  --field: #f6f1ec;
+  --field: #fffbf2;
   --shade: rgba(43, 34, 48, .45);
   --r1: #e3262b; --r2: #f26a21; --r3: #f5c400; --r4: #1fa64a; --r5: #29a8e0; --r6: #1e4fa3; --r7: #8e2b8f; --r8: #e4127e;
   --display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
@@ -167,7 +167,7 @@ a { color: var(--accent); }
 .reason-row.missing { border-color: var(--bad); }
 .reason-row b { font-size: 1rem; }
 .reason-row select { background: var(--surface); }
-textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid transparent; border-radius: 14px; padding: 12px 14px; width: 100%; min-height: 120px; resize: vertical; }
+textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; min-height: 120px; resize: vertical; }
 textarea:focus { border-color: var(--accent); outline: none; }
 .day.can-note { cursor: pointer; }
 .day .note-dot { position: absolute; top: 4px; left: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 1.5px var(--surface); }
@@ -216,7 +216,7 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .field { display: grid; gap: 6px; }
 .field > span { font-weight: 800; font-size: .9rem; }
 .field .hint { font-weight: 600; color: var(--muted); font-size: .82rem; }
-input, select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid transparent; border-radius: 14px; padding: 12px 14px; width: 100%; min-width: 0; }
+input, select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; min-width: 0; }
 input:focus, select:focus { border-color: var(--accent); outline: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .contact { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
