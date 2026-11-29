@@ -213,6 +213,26 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .day-plans div { display: flex; gap: 8px; align-items: center; font-size: .88rem; font-weight: 700; background: var(--field); border-radius: 12px; padding: 8px 10px; }
 .day-plans svg { width: 16px; height: 16px; flex: none; }
 .check-row .leave { display: block; font-size: .78rem; font-weight: 800; color: var(--r2); }
+.fee-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fee-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; width: 100%; text-align: left; cursor: pointer; transition: transform .3s var(--ease), opacity .3s, background-color .25s; }
+.fee-row .who { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.fee-row .who b { overflow-wrap: anywhere; }
+.fee-row .who span { font-size: .8rem; color: var(--muted); font-weight: 700; }
+.fee-row .box { border-color: var(--muted); }
+.fee-row.due .who b { background: var(--sun-soft); color: var(--warn); border-radius: 6px; padding: 0 6px; justify-self: start; box-shadow: 0 0 0 2px var(--sun) inset; }
+.fee-row.leaving { opacity: 0; transform: translateX(40px) scale(.97); }
+.fee-row.paid { background: var(--good-soft); border-color: transparent; }
+.fee-row.paid .box { background: var(--good); border-color: var(--good); }
+.fee-row.paid .box svg { opacity: 1; transform: none; }
+.fee-row.arrive { animation: rise .45s var(--ease); }
+.paid-on { font-size: .8rem; font-weight: 800; color: var(--good); text-align: right; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.late { width: 22px; height: 22px; border-radius: 50%; background: var(--sun); color: #3a2a00; display: inline-grid; place-items: center; font-weight: 900; font-size: .9rem; flex: none; }
+.due-tag { font-size: .75rem; font-weight: 800; color: var(--warn); white-space: nowrap; }
+.fees-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 18px; padding: 12px 14px; cursor: pointer; font-weight: 700; }
+.fees-banner .n { font-family: var(--display); font-size: 1.6rem; line-height: 1; min-width: 34px; text-align: center; color: var(--accent); }
+.fees-banner.due { background: var(--sun-soft); border-color: var(--sun); color: var(--warn); }
+.fees-banner.due .n { color: var(--warn); }
+.fees-banner small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
 .mini { border: 0; background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; }
 
 /* Records */
@@ -225,7 +245,7 @@ textarea:focus { border-color: var(--accent); outline: none; }
 
 /* Tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-.tabbar nav { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tabbar nav { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
 .tabbar a { position: relative; text-decoration: none; color: var(--muted); display: grid; justify-items: center; gap: 2px; padding: 9px 4px 10px; font-size: .78rem; font-weight: 800; transition: color .3s; isolation: isolate; }
 .tabbar a svg { width: 26px; height: 26px; transition: transform .35s var(--ease); }
 .tabbar a[aria-current="page"] { color: var(--accent); }
@@ -376,6 +396,7 @@ h3.sec { font-size: 1.15rem; }
 
   <!-- CALENDAR -->
   <section class="screen" id="view-calendar">
+    <button type="button" class="fees-banner" id="fees-banner" hidden><span class="n" id="fees-banner-n"></span><span><span id="fees-banner-text"></span><small id="fees-banner-sub"></small></span></button>
     <button type="button" class="banner" id="install-nudge" hidden style="background:var(--good-soft);color:var(--good)">Install Giggles Attendance on this phone. Tap here to add it to your home screen.</button>
     <button type="button" class="banner" id="backup-nudge" hidden>Time for a backup. Tap here to save a copy of the attendance data.</button>
     <div class="card today-card">
@@ -437,6 +458,26 @@ h3.sec { font-size: 1.15rem; }
     </div>
   </section>
 
+  <!-- FEES -->
+  <section class="screen" id="view-fees" hidden>
+    <div class="screen-head"><h1>Fees</h1></div>
+    <div class="card">
+      <div class="cal-head" style="margin-bottom:4px">
+        <button class="nav-btn" type="button" id="fee-prev" aria-label="Previous month"><svg><use href="#i-prev"/></svg></button>
+        <h2 id="fee-title"></h2>
+        <button class="nav-btn" type="button" id="fee-next" aria-label="Next month"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <p class="muted" style="text-align:center;font-size:.88rem;font-weight:700" id="fee-due"></p>
+    </div>
+    <div class="fee-summary" id="fee-summary"></div>
+    <div class="group-title"><span>Not paid yet · <span class="count" id="fee-unpaid-n"></span></span></div>
+    <p class="muted" style="font-size:.85rem;margin-top:-8px">Tick a child when their fee is paid. It moves to Paid with today's date.</p>
+    <div class="list" id="fee-unpaid"></div>
+    <div class="group-title"><span>Paid · <span class="count" id="fee-paid-n"></span></span></div>
+    <div class="list" id="fee-paid"></div>
+    <p class="muted" style="font-size:.82rem;display:flex;gap:8px;align-items:center"><span class="late" aria-hidden="true">!</span>Paid after the due date. Tap a paid child to change the date or undo the payment.</p>
+  </section>
+
   <!-- RECORDS -->
   <section class="screen" id="view-records" hidden>
     <div class="screen-head"><h1>Records</h1></div>
@@ -478,6 +519,7 @@ h3.sec { font-size: 1.15rem; }
     <a href="#calendar" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8.5 15l2.2 2.2L15.5 12.5"/></svg>Calendar</a>
     <a href="#register" data-view="register"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.6A5 5 0 0 1 21.5 19"/></svg>Register</a>
     <a href="#records" data-view="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Records</a>
+    <a href="#fees" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>Fees</a>
   </nav>
 </div>
 
@@ -571,6 +613,22 @@ h3.sec { font-size: 1.15rem; }
         <button class="btn danger" type="button" id="st-del-yes">Yes, remove</button>
         <button class="btn light" type="button" id="st-del-no">Keep</button>
       </div>
+    </div>
+  </form>
+</div>
+
+<!-- PAYMENT SHEET -->
+<div class="shade" id="pay-sheet" hidden>
+  <form class="sheet" id="pay-form" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><div><h2 id="pay-title"></h2><p id="pay-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <label class="field"><span>Date paid</span><input id="pay-date" type="date" required></label>
+    <p class="note" id="pay-late" hidden></p>
+    <button class="btn" type="submit">Save date</button>
+    <button class="btn link" type="button" id="pay-undo">Mark as not paid</button>
+    <div class="row2" id="pay-undo-confirm" hidden>
+      <button class="btn danger" type="button" id="pay-undo-yes">Yes, not paid</button>
+      <button class="btn light" type="button" id="pay-undo-no">Keep as paid</button>
     </div>
   </form>
 </div>
@@ -756,9 +814,9 @@ h3.sec { font-size: 1.15rem; }
   const DEFAULT_STAFF = ["Sarah", "David", "Chloe", "Nadine", "Magmoedah"];
   const state = {
     staff: DEFAULT_STAFF.map((n, i) => ({ id: "s-" + n.toLowerCase(), name: n, since: "2000-01-01", order: i })),
-    children: [], days: {}, plans: [], lastBackup: null
+    children: [], days: {}, plans: [], fees: {}, feesStart: "", lastBackup: null
   };
-  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, plans: state.plans, lastBackup: state.lastBackup }; }
+  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, plans: state.plans, fees: state.fees, feesStart: state.feesStart, lastBackup: state.lastBackup }; }
   function persist(msg) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); if (msg) toast(msg); }
     catch (e) { showStatus("The change could not be saved on this phone. Make a backup straight away."); }
@@ -768,6 +826,8 @@ h3.sec { font-size: 1.15rem; }
     state.children = Array.isArray(d.children) ? d.children : [];
     state.days = d.days && typeof d.days === "object" ? d.days : {};
     state.plans = Array.isArray(d.plans) ? d.plans : [];
+    state.fees = d.fees && typeof d.fees === "object" ? d.fees : {};
+    state.feesStart = d.feesStart || "";
     // Closed days added in the old settings screen become "Closed" calendar entries.
     if (d.extraClosed && typeof d.extraClosed === "object") {
       Object.keys(d.extraClosed).forEach(k => {
@@ -798,7 +858,7 @@ h3.sec { font-size: 1.15rem; }
   function isBirthday(c, k) { return c.birthday && c.birthday.slice(5) === k.slice(5); }
 
   // ----- routing and screen transitions -----
-  const VIEWS = ["calendar", "register", "records"];
+  const VIEWS = ["calendar", "register", "records", "fees"];
   let currentView = null;
   function playEnter(el, dir) {
     if (reduceMotion || !el) return;
@@ -813,6 +873,7 @@ h3.sec { font-size: 1.15rem; }
     document.querySelectorAll(".tabbar a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     if (prev && prev !== v) playEnter($("view-" + v), VIEWS.indexOf(v) > VIEWS.indexOf(prev) ? 1 : -1);
     if (v === "records") renderRecords();
+    if (v === "fees") renderFees();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
@@ -1458,6 +1519,123 @@ h3.sec { font-size: 1.15rem; }
     persist("Removed from the calendar"); closeSheets(); renderAll();
   });
 
+  // ----- fees -----
+  // Fees for a month are due by the 6th. From the 5th, unpaid children are highlighted in yellow.
+  // A payment made after the 6th is marked late with a yellow exclamation mark.
+  const DUE_DAY = 6, WARN_DAY = 5;
+  function monthKey(y, m) { return y + "-" + String(m + 1).padStart(2, "0"); }
+  function monthName(mk) { const [y, m] = mk.split("-").map(Number); return MONTHS[m - 1] + " " + y; }
+  function dueDate(mk) { return mk + "-" + String(DUE_DAY).padStart(2, "0"); }
+  function lastDay(mk) { const [y, m] = mk.split("-").map(Number); return key(y, m - 1, new Date(Date.UTC(y, m, 0)).getUTCDate()); }
+  function payment(mk, id) { return (state.fees[mk] || {})[id] || null; }
+  function isLate(mk, pay) { return !!(pay && pay.paidOn > dueDate(mk)); }
+  // Children who owe a fee for a month: registered by the end of that month, from the month fee tracking started.
+  function feeChildren(mk) { return sortedChildren().filter(c => (c.since || "2000-01-01") <= lastDay(mk)); }
+  function unpaidFor(mk) { return feeChildren(mk).filter(c => !payment(mk, c.id)); }
+  function warnFor(mk) { return todayKey() >= mk + "-" + String(WARN_DAY).padStart(2, "0"); }
+  let feeY = tp.y, feeM = tp.m;
+  function renderFees(arriveId) {
+    const mk = monthKey(feeY, feeM), t = todayKey();
+    $("fee-title").textContent = monthName(mk);
+    const due = dueDate(mk);
+    $("fee-due").textContent = (t > due ? "Was due by " : "Due by ") + longDate(due);
+    const kids = feeChildren(mk);
+    const unpaid = kids.filter(c => !payment(mk, c.id));
+    const paid = kids.filter(c => payment(mk, c.id)).sort((a, b) => payment(mk, b.id).paidOn.localeCompare(payment(mk, a.id).paidOn) || childName(a).localeCompare(childName(b)));
+    const late = paid.filter(c => isLate(mk, payment(mk, c.id))).length;
+    $("fee-summary").innerHTML =
+      '<div class="stat good"><b>' + paid.length + "</b><span>Paid</span></div>" +
+      '<div class="stat' + (unpaid.length && warnFor(mk) ? " bad" : "") + '"><b>' + unpaid.length + "</b><span>Not paid yet</span></div>" +
+      '<div class="stat"><b>' + late + "</b><span>Paid late</span></div>";
+    $("fee-unpaid-n").textContent = unpaid.length;
+    $("fee-paid-n").textContent = paid.length;
+    const warn = warnFor(mk), overdue = t > due;
+    $("fee-unpaid").innerHTML = unpaid.map(c =>
+      '<button type="button" class="fee-row' + (warn ? " due" : "") + '" data-pay="' + esc(c.id) + '" role="checkbox" aria-checked="false">' +
+      '<span class="box"><svg><use href="#i-check"/></svg></span>' +
+      '<span class="who"><b>' + esc(childName(c)) + "</b><span>" + esc(c.enrolment || "School") + "</span></span>" +
+      (overdue ? '<span class="due-tag">Overdue</span>' : warn ? '<span class="due-tag">Due ' + esc(shortDate(due)) + "</span>" : "") + "</button>").join("") ||
+      (kids.length ? '<div class="empty"><strong>All fees are paid</strong>Every child has paid for ' + esc(monthName(mk)) + ".</div>"
+                   : '<div class="empty"><strong>No children yet</strong>Children appear here once they are in the class register.</div>');
+    $("fee-paid").innerHTML = paid.map(c => {
+      const pay = payment(mk, c.id), lt = isLate(mk, pay);
+      return '<button type="button" class="fee-row paid' + (c.id === arriveId ? " arrive" : "") + '" data-paid="' + esc(c.id) + '" aria-label="' + esc(childName(c) + ", paid " + longDate(pay.paidOn) + (lt ? ", paid late" : "")) + '">' +
+        '<span class="box"><svg><use href="#i-check"/></svg></span>' +
+        '<span class="who"><b>' + esc(childName(c)) + "</b><span>" + esc(c.enrolment || "School") + "</span></span>" +
+        '<span class="paid-on">' + (lt ? '<span class="late" title="Paid late">!</span>' : "") + "Paid " + esc(shortDate(pay.paidOn)) + "</span></button>";
+    }).join("") || '<p class="muted" style="font-size:.9rem">No payments ticked off yet this month.</p>';
+  }
+  function renderFeesIfOpen() { if (currentView === "fees") renderFees(); }
+  function renderFeesBanner() {
+    const mk = monthKey(parts(todayKey()).y, parts(todayKey()).m);
+    const n = unpaidFor(mk).length;
+    const b = $("fees-banner");
+    b.hidden = !n;
+    if (!n) return;
+    // Earlier months with fees still open, counted from the month fee tracking started.
+    let earlier = 0;
+    if (state.feesStart) {
+      let [y, m] = state.feesStart.split("-").map(Number); m -= 1;
+      while (monthKey(y, m) < mk) { earlier += unpaidFor(monthKey(y, m)).length; m++; if (m > 11) { m = 0; y++; } }
+    }
+    const warn = warnFor(mk);
+    b.classList.toggle("due", warn);
+    $("fees-banner-n").textContent = n;
+    $("fees-banner-text").textContent = (n === 1 ? "fee is" : "fees are") + " still unpaid for " + MONTHS[parts(mk + "-01").m];
+    $("fees-banner-sub").textContent = (todayKey() > dueDate(mk) ? "They were due by " : "Due by ") + shortDate(dueDate(mk)) + (earlier ? " · plus " + earlier + " from earlier months" : "") + ". Tap to open Fees.";
+  }
+  $("fees-banner").addEventListener("click", () => { location.hash = "#fees"; });
+  $("fee-prev").addEventListener("click", () => { feeM--; if (feeM < 0) { feeM = 11; feeY--; } renderFees(); playList($("fee-unpaid")); playList($("fee-paid")); });
+  $("fee-next").addEventListener("click", () => { feeM++; if (feeM > 11) { feeM = 0; feeY++; } renderFees(); playList($("fee-unpaid")); playList($("fee-paid")); });
+  $("fee-unpaid").addEventListener("click", ev => {
+    const row = ev.target.closest("[data-pay]"); if (!row || row.classList.contains("leaving")) return;
+    const mk = monthKey(feeY, feeM), id = row.dataset.pay;
+    row.classList.add("paid"); row.setAttribute("aria-checked", "true");
+    const done = () => {
+      state.fees[mk] = state.fees[mk] || {};
+      state.fees[mk][id] = { paidOn: todayKey(), markedAt: new Date().toISOString() };
+      if (!state.feesStart || mk < state.feesStart) state.feesStart = mk;
+      persist("Marked as paid " + shortDate(todayKey()));
+      renderFees(id); renderFeesBanner();
+    };
+    if (reduceMotion) { done(); return; }
+    setTimeout(() => { row.classList.add("leaving"); setTimeout(done, 300); }, 220);
+  });
+  let payCtx = null;
+  $("fee-paid").addEventListener("click", ev => {
+    const row = ev.target.closest("[data-paid]"); if (!row) return;
+    const mk = monthKey(feeY, feeM), id = row.dataset.paid, c = state.children.find(x => x.id === id), pay = payment(mk, id);
+    if (!c || !pay) return;
+    payCtx = { mk, id };
+    $("pay-title").textContent = childName(c);
+    $("pay-sub").textContent = "Fees for " + monthName(mk) + " · due by " + shortDate(dueDate(mk));
+    $("pay-date").value = pay.paidOn; $("pay-date").max = todayKey();
+    $("pay-undo").hidden = false; $("pay-undo-confirm").hidden = true;
+    showPayLate();
+    openSheet("pay-sheet");
+  });
+  function showPayLate() {
+    if (!payCtx) return;
+    const late = $("pay-date").value > dueDate(payCtx.mk);
+    $("pay-late").hidden = !late;
+    $("pay-late").textContent = "This payment is after the due date, so it is marked as late.";
+  }
+  $("pay-date").addEventListener("change", showPayLate);
+  $("pay-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const v = $("pay-date").value; if (!v || !payCtx) return;
+    if (v > todayKey()) { toast("The date cannot be in the future"); return; }
+    state.fees[payCtx.mk][payCtx.id].paidOn = v;
+    persist("Payment date saved"); closeSheets(); renderFees(); renderFeesBanner();
+  });
+  $("pay-undo").addEventListener("click", () => { $("pay-undo").hidden = true; $("pay-undo-confirm").hidden = false; });
+  $("pay-undo-no").addEventListener("click", () => { $("pay-undo").hidden = false; $("pay-undo-confirm").hidden = true; });
+  $("pay-undo-yes").addEventListener("click", () => {
+    if (!payCtx) return;
+    delete state.fees[payCtx.mk][payCtx.id];
+    persist("Marked as not paid"); closeSheets(); renderFees(); renderFeesBanner();
+  });
+
   // ----- records -----
   let recY = tp.y, recM = tp.m, recPerson = "", noteCtx = null;
   function renderRecords(dir) {
@@ -1651,7 +1829,7 @@ h3.sec { font-size: 1.15rem; }
   $("backup-nudge").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
   $("open-settings").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
 
-  function renderAll() { renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderNudges(); }
+  function renderAll() { renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderFeesIfOpen(); renderFeesBanner(); renderNudges(); }
 
   // ----- PIN lock -----
   // A privacy lock for the screen. The PIN lives in this file, so it keeps out casual eyes, not a determined attacker.
@@ -1720,6 +1898,7 @@ h3.sec { font-size: 1.15rem; }
 
   // ----- start -----
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) applyData(JSON.parse(raw)); } catch (e) { showStatus("The saved data could not be read. Use Restore to load a backup."); }
+  if (!state.feesStart) { state.feesStart = monthKey(tp.y, tp.m); }
   route(); renderAll(); showLock();
   setTimeout(midnightTick, Math.min(msToMidnight(), 60000));
 
