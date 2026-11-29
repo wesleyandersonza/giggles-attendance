@@ -233,6 +233,21 @@ textarea:focus { border-color: var(--accent); outline: none; }
 .fees-banner.due { background: var(--sun-soft); border-color: var(--sun); color: var(--warn); }
 .fees-banner.due .n { color: var(--warn); }
 .fees-banner small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+.inc-actions { display: grid; gap: 8px; }
+.inc-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 10px 12px; cursor: pointer; }
+.inc-item b { overflow-wrap: anywhere; }
+.inc-item .when { font-size: .8rem; color: var(--muted); font-weight: 700; }
+.inc-item .msg { grid-column: 1 / -1; font-size: .85rem; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.type-pill { font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; white-space: nowrap; align-self: start; }
+.type-injury { background: #fde3e1; color: #a12a20; }
+.type-behaviour { background: #ece2f6; color: #6b2a8f; }
+.type-illness { background: #fff1c7; color: #8a5a00; }
+.type-milestone { background: #d4efdc; color: #1a7a40; }
+.sent-tag { font-size: .75rem; font-weight: 800; color: var(--good); }
+.inc-detail { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--field); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .95rem; }
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: .9rem; }
+.kv dt { color: var(--muted); font-weight: 700; }
+.kv dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .mini { border: 0; background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; }
 
 /* Records */
@@ -404,6 +419,7 @@ h3.sec { font-size: 1.15rem; }
       <span class="big" id="today-date"></span>
       <span class="muted" id="today-summary" style="font-size:.9rem"></span>
       <button class="btn" type="button" id="open-today">Take today's register</button>
+      <button class="btn light" type="button" id="new-incident">Create a record</button>
     </div>
     <div class="card">
       <div class="cal-head">
@@ -425,6 +441,10 @@ h3.sec { font-size: 1.15rem; }
         <span class="i-leave"><svg><use href="#i-leave"/></svg><span style="color:var(--muted)">Annual leave</span></span>
         <span class="i-cake"><svg><use href="#i-cake"/></svg><span style="color:var(--muted)">Birthday</span></span>
       </div>
+    </div>
+    <div class="card" style="display:grid;gap:10px">
+      <div class="sub-title"><h3 style="font-size:1.1rem">Incident records · <span id="inc-month"></span></h3><button class="link-btn" type="button" id="inc-export">Export all</button></div>
+      <div class="plan-list" id="inc-list"></div>
     </div>
     <button class="add-btn" type="button" id="add-plan"><span aria-hidden="true">+</span>Add an event, closure, viewing or leave</button>
     <div class="card" id="plans-card">
@@ -633,6 +653,49 @@ h3.sec { font-size: 1.15rem; }
   </form>
 </div>
 
+<!-- INCIDENT FORM SHEET -->
+<div class="shade" id="inc-sheet" hidden>
+  <form class="sheet" id="inc-form" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="inc-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><div><h2 id="inc-title">Create a record</h2><p id="inc-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <label class="field"><span>Child</span><select id="inc-child" required></select></label>
+    <div class="row2">
+      <label class="field"><span>Teacher on duty</span><select id="inc-staff" required></select></label>
+      <label class="field"><span>Type of incident</span><select id="inc-type" required>
+        <option value="">Choose</option><option>Injury</option><option>Behaviour</option><option>Illness</option><option>Milestone</option>
+      </select></label>
+    </div>
+    <div class="row2">
+      <label class="field"><span>Date</span><input id="inc-date" type="date" required></label>
+      <label class="field"><span>Time</span><input id="inc-time" type="time" required></label>
+    </div>
+    <label class="field" id="inc-to-wrap"><span>Parent to message</span><select id="inc-to"></select></label>
+    <label class="field"><span>Message <span class="hint">The opening is filled in for you. Add what happened.</span></span><textarea id="inc-msg" maxlength="3000" style="min-height:200px"></textarea></label>
+    <p class="note" id="inc-error" hidden></p>
+    <div class="inc-actions">
+      <button class="btn wa" type="button" id="inc-wa"><svg><use href="#i-wa"/></svg>Save and send on WhatsApp</button>
+      <button class="btn light" type="submit" id="inc-save">Save record only</button>
+    </div>
+    <p class="muted" style="font-size:.8rem">Sending on WhatsApp always saves the record as well.</p>
+  </form>
+</div>
+
+<!-- INCIDENT DETAIL SHEET -->
+<div class="shade" id="incd-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="incd-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><div><h2 id="incd-title"></h2><p id="incd-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <dl class="kv" id="incd-kv"></dl>
+    <div class="inc-detail" id="incd-msg"></div>
+    <button class="btn wa" type="button" id="incd-wa"><svg><use href="#i-wa"/></svg>Send on WhatsApp again</button>
+    <button class="btn link" type="button" id="incd-del">Delete this record</button>
+    <div class="row2" id="incd-del-confirm" hidden>
+      <button class="btn danger" type="button" id="incd-del-yes">Yes, delete</button>
+      <button class="btn light" type="button" id="incd-del-no">Keep</button>
+    </div>
+  </div>
+</div>
+
 <!-- NOTE SHEET -->
 <div class="shade" id="note-sheet" hidden>
   <form class="sheet" id="note-form" role="dialog" aria-modal="true" aria-labelledby="note-title">
@@ -814,9 +877,9 @@ h3.sec { font-size: 1.15rem; }
   const DEFAULT_STAFF = ["Sarah", "David", "Chloe", "Nadine", "Magmoedah"];
   const state = {
     staff: DEFAULT_STAFF.map((n, i) => ({ id: "s-" + n.toLowerCase(), name: n, since: "2000-01-01", order: i })),
-    children: [], days: {}, plans: [], fees: {}, feesStart: "", lastBackup: null
+    children: [], days: {}, plans: [], fees: {}, feesStart: "", incidents: [], lastBackup: null
   };
-  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, plans: state.plans, fees: state.fees, feesStart: state.feesStart, lastBackup: state.lastBackup }; }
+  function snapshot() { return { app: "giggles-attendance", version: 1, savedAt: new Date().toISOString(), staff: state.staff, children: state.children, days: state.days, plans: state.plans, fees: state.fees, feesStart: state.feesStart, incidents: state.incidents, lastBackup: state.lastBackup }; }
   function persist(msg) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); if (msg) toast(msg); }
     catch (e) { showStatus("The change could not be saved on this phone. Make a backup straight away."); }
@@ -828,6 +891,7 @@ h3.sec { font-size: 1.15rem; }
     state.plans = Array.isArray(d.plans) ? d.plans : [];
     state.fees = d.fees && typeof d.fees === "object" ? d.fees : {};
     state.feesStart = d.feesStart || "";
+    state.incidents = Array.isArray(d.incidents) ? d.incidents : [];
     // Closed days added in the old settings screen become "Closed" calendar entries.
     if (d.extraClosed && typeof d.extraClosed === "object") {
       Object.keys(d.extraClosed).forEach(k => {
@@ -935,6 +999,7 @@ h3.sec { font-size: 1.15rem; }
     grid.innerHTML = html;
     animateGrid(grid, dir);
     renderMonthLists();
+    renderIncidents();
     renderToday();
   }
   function renderMonthLists() {
@@ -1519,6 +1584,161 @@ h3.sec { font-size: 1.15rem; }
     persist("Removed from the calendar"); closeSheets(); renderAll();
   });
 
+  // ----- incident records -----
+  // Standard message openings for each type. Replace these with Sarah's own wording when it is ready.
+  // [parent] and [child] are filled in automatically.
+  const OPENINGS = {
+    Injury: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had an injury today.",
+    Behaviour: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had a behaviour incident today.",
+    Illness: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had an illness today.",
+    Milestone: "Hi [parent], I hope you are well.\n\nWe are just checking in to let you know that [child] had a milestone today."
+  };
+  const INC_TYPES = ["Injury", "Behaviour", "Illness", "Milestone"];
+  function nowTime() { return new Date(Date.now() + SAST_OFFSET).toISOString().slice(11, 16); }
+  function firstName(n) { return String(n || "").trim().split(/\s+/)[0] || ""; }
+  // South African numbers such as 082 555 1234 become 27825551234 for WhatsApp.
+  function waNumber(n) {
+    let d = String(n || "").replace(/[^\d+]/g, "");
+    if (d.startsWith("+")) d = d.slice(1);
+    else if (d.startsWith("00")) d = d.slice(2);
+    else if (d.startsWith("0")) d = "27" + d.slice(1);
+    return d.length >= 9 ? d : "";
+  }
+  function openWhatsApp(number, text) {
+    const a = document.createElement("a");
+    a.href = "https://wa.me/" + (number || "") + "?text=" + encodeURIComponent(text);
+    a.target = "_blank"; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  let lastOpening = "";
+  function currentOpening() {
+    const c = state.children.find(x => x.id === $("inc-child").value);
+    const type = $("inc-type").value;
+    if (!type) return "";
+    const parent = (c && c.parents || [])[Number($("inc-to").value) || 0];
+    return OPENINGS[type].replace("[parent]", firstName(parent && parent.name) || "there").replace("[child]", c ? (c.firstName || childName(c)) : "your child");
+  }
+  // Keep whatever the teacher has typed; only swap the opening when the child, parent or type changes.
+  function refreshOpening() {
+    const box = $("inc-msg"), next = currentOpening(), full = next ? next + "\n\n" : "";
+    const cur = box.value;
+    if (!cur.trim() || cur === lastOpening) box.value = full;
+    else if (lastOpening && cur.startsWith(lastOpening)) box.value = full + cur.slice(lastOpening.length);
+    else if (lastOpening && cur.startsWith(lastOpening.trim())) box.value = full + cur.slice(lastOpening.trim().length).replace(/^\s+/, "");
+    lastOpening = full;
+  }
+  function fillParents() {
+    const c = state.children.find(x => x.id === $("inc-child").value);
+    const ps = c ? (c.parents || []).filter(p => p.name || p.phone) : [];
+    $("inc-to").innerHTML = ps.length ? ps.map((p, i) => '<option value="' + i + '">' + esc((p.name || "Parent") + (p.phone ? " · " + p.phone : " · no number")) + "</option>").join("") : '<option value="0">No parent details in the register</option>';
+  }
+  function openIncident() {
+    const kids = sortedChildren();
+    if (!kids.length) { toast("Add children to the register first"); return; }
+    $("inc-form").reset();
+    $("inc-error").hidden = true;
+    $("inc-child").innerHTML = '<option value="">Choose a child</option>' + kids.map(c => '<option value="' + esc(c.id) + '">' + esc(childName(c)) + "</option>").join("");
+    $("inc-staff").innerHTML = '<option value="">Choose</option>' + state.staff.map(s => '<option value="' + esc(s.id) + '">' + esc(staffName(s)) + "</option>").join("");
+    $("inc-date").value = todayKey(); $("inc-date").max = todayKey(); $("inc-time").value = nowTime();
+    $("inc-sub").textContent = longDate(todayKey());
+    fillParents();
+    lastOpening = ""; $("inc-msg").value = "";
+    openSheet("inc-sheet");
+  }
+  $("new-incident").addEventListener("click", openIncident);
+  $("inc-child").addEventListener("change", () => { fillParents(); refreshOpening(); });
+  $("inc-to").addEventListener("change", refreshOpening);
+  $("inc-type").addEventListener("change", refreshOpening);
+  ["inc-child", "inc-staff", "inc-type", "inc-date", "inc-msg"].forEach(id => $(id).addEventListener("input", () => { $("inc-error").hidden = true; }));
+  function buildIncident(sentVia) {
+    const err = m => { $("inc-error").textContent = m; $("inc-error").hidden = false; return null; };
+    const c = state.children.find(x => x.id === $("inc-child").value);
+    const st = state.staff.find(x => x.id === $("inc-staff").value);
+    const type = $("inc-type").value;
+    if (!c) return err("Choose the child.");
+    if (!st) return err("Choose the teacher on duty.");
+    if (!type) return err("Choose the type of incident.");
+    const date = $("inc-date").value, time = $("inc-time").value;
+    if (!date || date > todayKey()) return err("Choose today or an earlier date.");
+    const msg = $("inc-msg").value.trim();
+    if (!msg || msg === currentOpening().trim()) return err("Add a few words about what happened before saving.");
+    const parent = (c.parents || [])[Number($("inc-to").value) || 0] || {};
+    return {
+      id: "i-" + uid(), date, time, type,
+      childId: c.id, childName: childName(c), enrolment: c.enrolment || "",
+      staffId: st.id, staffName: staffName(st),
+      message: msg, sentVia,
+      sentToName: sentVia === "WhatsApp" ? (parent.name || "") : "", sentToPhone: sentVia === "WhatsApp" ? (parent.phone || "") : "",
+      createdAt: new Date().toISOString()
+    };
+  }
+  $("inc-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const rec = buildIncident("Recorded only"); if (!rec) return;
+    state.incidents.push(rec); persist("Record saved"); closeSheets(); renderIncidents();
+  });
+  $("inc-wa").addEventListener("click", () => {
+    const rec = buildIncident("WhatsApp"); if (!rec) return;
+    state.incidents.push(rec); persist("Record saved");
+    const num = waNumber(rec.sentToPhone);
+    if (!num) toast("No number saved for this parent. Choose the chat in WhatsApp.");
+    openWhatsApp(num, rec.message);
+    closeSheets(); renderIncidents();
+  });
+  function renderIncidents() {
+    const mk = monthKey(calY, calM);
+    $("inc-month").textContent = MONTHS[calM];
+    const list = state.incidents.filter(r => r.date.startsWith(mk)).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    $("inc-list").innerHTML = list.map(r =>
+      '<button type="button" class="inc-item" data-inc="' + esc(r.id) + '"><b>' + esc(r.childName) + '</b><span class="type-pill type-' + r.type.toLowerCase() + '">' + esc(r.type) + "</span>" +
+      '<span class="when">' + esc(shortDate(r.date) + " · " + r.time + " · " + r.staffName) + "</span>" +
+      (r.sentVia === "WhatsApp" ? '<span class="sent-tag">Sent on WhatsApp</span>' : '<span class="when">Recorded only</span>') +
+      '<span class="msg">' + esc(r.message) + "</span></button>").join("") ||
+      '<p class="muted" style="font-size:.9rem">No records this month. Use "Create a record" to add one.</p>';
+  }
+  let incOpen = null;
+  $("inc-list").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-inc]"); if (!b) return;
+    const r = state.incidents.find(x => x.id === b.dataset.inc); if (!r) return;
+    incOpen = r;
+    $("incd-title").textContent = r.childName;
+    $("incd-sub").textContent = longDate(r.date) + " at " + r.time;
+    const rows = [["Type", r.type], ["Teacher on duty", r.staffName], ["Enrolment", r.enrolment], ["How", r.sentVia === "WhatsApp" ? "Sent on WhatsApp" + (r.sentToName ? " to " + r.sentToName : "") : "Recorded only"]];
+    $("incd-kv").innerHTML = rows.filter(x => x[1]).map(x => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("");
+    $("incd-msg").textContent = r.message;
+    $("incd-del").hidden = false; $("incd-del-confirm").hidden = true;
+    openSheet("incd-sheet");
+  });
+  $("incd-wa").addEventListener("click", () => {
+    if (!incOpen) return;
+    const c = state.children.find(x => x.id === incOpen.childId);
+    const phone = incOpen.sentToPhone || (c && (c.parents || [])[0] && c.parents[0].phone) || "";
+    if (incOpen.sentVia !== "WhatsApp") { incOpen.sentVia = "WhatsApp"; const p = c && (c.parents || [])[0]; incOpen.sentToName = (p && p.name) || ""; incOpen.sentToPhone = phone; persist(); renderIncidents(); }
+    openWhatsApp(waNumber(phone), incOpen.message);
+  });
+  $("incd-del").addEventListener("click", () => { $("incd-del").hidden = true; $("incd-del-confirm").hidden = false; });
+  $("incd-del-no").addEventListener("click", () => { $("incd-del").hidden = false; $("incd-del-confirm").hidden = true; });
+  $("incd-del-yes").addEventListener("click", () => {
+    if (!incOpen) return;
+    state.incidents = state.incidents.filter(x => x.id !== incOpen.id);
+    persist("Record deleted"); closeSheets(); renderIncidents();
+  });
+  function incidentsCsv() {
+    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const head = ["Date", "Time", "Child", "Enrolment", "Type of incident", "Teacher on duty", "How it was recorded", "Sent to", "Contact number", "Message", "Saved at"];
+    const rows = [...state.incidents].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(r =>
+      [r.date, r.time, r.childName, r.enrolment, r.type, r.staffName, r.sentVia, r.sentToName, r.sentToPhone, r.message, sastDate(r.createdAt) + " " + new Date(new Date(r.createdAt).getTime() + SAST_OFFSET).toISOString().slice(11, 16)].map(q).join(","));
+    return [head.map(q).join(",")].concat(rows).join("\r\n");
+  }
+  $("inc-export").addEventListener("click", () => {
+    if (!state.incidents.length) { toast("There are no records to export yet"); return; }
+    const name = "giggles-incident-records-" + todayKey() + ".csv";
+    const csv = "\ufeff" + incidentsCsv();
+    const file = typeof File === "function" ? new File([csv], name, { type: "text/csv" }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: "Giggles incident records" }).catch(() => {});
+    else download(name, csv, "text/csv");
+  });
+
   // ----- fees -----
   // Fees for a month are due by the 6th. From the 5th, unpaid children are highlighted in yellow.
   // A payment made after the 6th is marked late with a yellow exclamation mark.
@@ -1829,7 +2049,7 @@ h3.sec { font-size: 1.15rem; }
   $("backup-nudge").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
   $("open-settings").addEventListener("click", () => { showLastBackup(); openSheet("settings-sheet"); });
 
-  function renderAll() { renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderFeesIfOpen(); renderFeesBanner(); renderNudges(); }
+  function renderAll() { renderIncidents(); renderCalendar(0); renderRegister(); renderRecordsIfOpen(); renderFeesIfOpen(); renderFeesBanner(); renderNudges(); }
 
   // ----- PIN lock -----
   // A privacy lock for the screen. The PIN lives in this file, so it keeps out casual eyes, not a determined attacker.
