@@ -157,6 +157,28 @@ a { color: var(--accent); }
 .cake { display: inline-flex; align-items: center; gap: 4px; color: var(--pink); font-weight: 800; font-size: .78rem; margin-left: 6px; }
 .cake svg { width: 14px; height: 14px; }
 .count { font-family: var(--display); font-size: 1.1rem; color: var(--ink); text-transform: none; letter-spacing: 0; }
+.step { display: grid; gap: 14px; }
+.step.enter { animation: rise .45s var(--ease); }
+.lock-note { font-size: .86rem; padding: 10px 12px; border-radius: 12px; background: var(--field); color: var(--muted); font-weight: 700; }
+.draft-note { font-size: .86rem; padding: 10px 12px; border-radius: 12px; background: var(--sun-soft); color: var(--warn); font-weight: 700; }
+.check-row.view { cursor: default; }
+.check-row .reason { display: block; font-size: .78rem; font-weight: 800; color: var(--absent-ink); }
+.reason-row { display: grid; gap: 6px; background: var(--field); border-radius: 16px; padding: 12px 14px; border: 2px solid transparent; transition: border-color .2s; }
+.reason-row.missing { border-color: var(--bad); }
+.reason-row b { font-size: 1rem; }
+.reason-row select { background: var(--surface); }
+textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--field); border: 2px solid transparent; border-radius: 14px; padding: 12px 14px; width: 100%; min-height: 120px; resize: vertical; }
+textarea:focus { border-color: var(--accent); outline: none; }
+.day.can-note { cursor: pointer; }
+.day .note-dot { position: absolute; top: 4px; left: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 1.5px var(--surface); }
+.reasons-sum { display: flex; flex-wrap: wrap; gap: 6px; }
+.notes-list { display: grid; gap: 8px; }
+.notes-list button { text-align: left; border: 0; background: var(--field); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; width: 100%; }
+.notes-list b { font-size: .82rem; color: var(--muted); }
+.notes-list span { font-size: .92rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.status-chip { display: inline-block; border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: .85rem; }
+.status-chip.in { background: var(--good-soft); color: var(--good); }
+.status-chip.out { background: var(--absent); color: var(--absent-ink); }
 .mini { border: 0; background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: .82rem; color: var(--accent); cursor: pointer; }
 
 /* Records */
@@ -264,7 +286,7 @@ h3.sec { font-size: 1.15rem; }
 .keypad button:active { transform: scale(.92); background: var(--field); }
 .keypad button.plain { background: transparent; box-shadow: none; font-family: var(--body); font-size: .95rem; color: var(--muted); }
 
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 800; z-index: 40; white-space: nowrap; animation: rise .3s var(--ease); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(14px + env(safe-area-inset-top, 0px)); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-weight: 800; z-index: 40; white-space: nowrap; animation: rise .3s var(--ease); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -371,9 +393,16 @@ h3.sec { font-size: 1.15rem; }
         <span><i style="background:var(--absent)"></i>Absent</span>
         <span><i style="background:var(--past)"></i>No register taken</span>
         <span><i style="background:var(--ph)"></i>Public holiday</span>
+        <span><i style="background:var(--sun);width:8px;height:8px;border-radius:50%"></i>Has a note</span>
       </div>
     </div>
     <div class="stats" id="rec-stats"></div>
+    <div class="reasons-sum" id="rec-reasons" hidden></div>
+    <p class="muted" style="font-size:.85rem;margin-top:-6px">Tap a coloured day to add a note to that day's record.</p>
+    <div class="card" id="rec-notes-card" hidden style="display:grid;gap:10px">
+      <h3 style="font-size:1.1rem">Notes this month</h3>
+      <div class="notes-list" id="rec-notes"></div>
+    </div>
     <div class="card" style="display:grid;gap:10px">
       <h3 style="font-size:1.1rem">Send this month</h3>
       <p class="muted" style="font-size:.88rem" id="export-text">Send a summary of everyone's attendance for this month.</p>
@@ -396,13 +425,39 @@ h3.sec { font-size: 1.15rem; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-title">
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head"><div><h2 id="day-title"></h2><p id="day-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
-    <p class="muted" style="font-size:.88rem">Tick everyone who is here. Anyone left unticked is marked absent. Changes save straight away.</p>
-    <div class="group-title"><span>Staff · <span class="count" id="staff-count"></span></span><button class="mini" type="button" data-all="staff">Tick all</button></div>
-    <div class="list" id="day-staff"></div>
-    <div class="group-title"><span>Children · <span class="count" id="child-count"></span></span><button class="mini" type="button" data-all="children">Tick all</button></div>
-    <div class="list" id="day-children"></div>
-    <button class="btn" type="button" data-close>Done</button>
+    <div class="step" id="step-ticks">
+      <p class="muted" style="font-size:.88rem" id="day-help">Tick everyone who is here. Anyone left unticked is marked absent.</p>
+      <p class="draft-note" id="day-draft" hidden>This register has been started but not submitted yet.</p>
+      <p class="lock-note" id="day-locked" hidden></p>
+      <div class="group-title"><span>Staff · <span class="count" id="staff-count"></span></span><button class="mini" type="button" data-all="staff">Tick all</button></div>
+      <div class="list" id="day-staff"></div>
+      <div class="group-title"><span>Children · <span class="count" id="child-count"></span></span><button class="mini" type="button" data-all="children">Tick all</button></div>
+      <div class="list" id="day-children"></div>
+      <button class="btn" type="button" id="day-submit">Submit register</button>
+      <button class="btn light" type="button" id="day-close" data-close hidden>Close</button>
+    </div>
+    <div class="step" id="step-reasons" hidden>
+      <h3 style="font-size:1.2rem">Why are these staff members absent?</h3>
+      <p class="muted" style="font-size:.88rem">Choose a reason for each person before the register is submitted.</p>
+      <div class="list" id="reason-list"></div>
+      <p class="note" id="reason-missing" hidden>Choose a reason for everyone marked in red.</p>
+      <button class="btn" type="button" id="reasons-save">Submit register</button>
+      <button class="btn light" type="button" id="reasons-back">Back to the register</button>
+    </div>
   </div>
+</div>
+
+<!-- NOTE SHEET -->
+<div class="shade" id="note-sheet" hidden>
+  <form class="sheet" id="note-form" role="dialog" aria-modal="true" aria-labelledby="note-title">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-head"><div><h2 id="note-title"></h2><p id="note-sub"></p></div><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div id="note-status"></div>
+    <label class="field"><span>Note</span><textarea id="note-text" maxlength="1000" placeholder="For example: Collected early by Gran at 11:30."></textarea></label>
+    <p class="muted" style="font-size:.82rem">Notes are saved on this phone with the attendance record. They are included in backups and the spreadsheet file, but not in the WhatsApp summary.</p>
+    <button class="btn" type="submit" id="note-save">Save note</button>
+    <button class="btn link" type="button" id="note-clear" hidden>Remove this note</button>
+  </form>
 </div>
 
 <!-- CHILD SHEET -->
@@ -587,6 +642,16 @@ h3.sec { font-size: 1.15rem; }
     return state.staff.map(s => ({ id: s.id, name: s.name, role: "Staff", since: s.since || "2000-01-01" }))
       .concat(sortedChildren().map(c => ({ id: c.id, name: childName(c), role: "Child", since: c.since || "2000-01-01" })));
   }
+  // ----- register status -----
+  const REASONS = ["Family responsibility", "Sick", "Annual leave"];
+  function sastDate(iso) { return new Date(new Date(iso).getTime() + SAST_OFFSET).toISOString().slice(0, 10); }
+  // A register counts once it has been submitted. Registers saved before submitting existed count as submitted.
+  function isTaken(k) { const r = state.days[k]; return !!(r && r.submitted !== false); }
+  function submittedOn(k) { const r = state.days[k]; if (!r) return ""; return r.submittedOn || (r.savedAt ? sastDate(r.savedAt) : k); }
+  // A submitted register can only be changed on the day it was submitted.
+  function canEdit(k) { return !isTaken(k) || submittedOn(k) === todayKey(); }
+  function noteFor(k, id) { const r = state.days[k]; return (r && r.notes && r.notes[id]) || ""; }
+  function reasonFor(k, id) { const r = state.days[k]; return (r && r.reasons && r.reasons[id]) || ""; }
   // A person counts for a day from the day they were added, or earlier if they were ticked present.
   function counts(p, k) { const rec = state.days[k]; return (p.since || "") <= k || !!(rec && rec.present.includes(p.id)); }
   function isBirthday(c, k) { return c.birthday && c.birthday.slice(5) === k.slice(5); }
@@ -640,9 +705,9 @@ h3.sec { font-size: 1.15rem; }
       cls.push(state_);
       if (wd === 0 || wd === 6) cls.push("weekend");
       if (ph) cls.push("ph");
-      const rec = state.days[k] && !ph ? '<span class="rec" aria-hidden="true"></span>' : "";
+      const rec = isTaken(k) && !ph ? '<span class="rec" aria-hidden="true"></span>' : "";
       const icon = sh && !ph ? '<span class="sch sch-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>' : "";
-      const label = longDate(k) + (ph ? ", " + ph + ", closed" : "") + (sh && !ph ? ", " + sh : "") + (state_ === "future" ? ", not open yet" : "") + (state.days[k] ? ", register taken" : "");
+      const label = longDate(k) + (ph ? ", " + ph + ", closed" : "") + (sh && !ph ? ", " + sh : "") + (state_ === "future" ? ", not open yet" : "") + (isTaken(k) ? ", register taken" : state.days[k] ? ", register started" : "");
       const disabled = ph || state_ === "future";
       return '<button type="button" class="' + cls.join(" ") + '" data-day="' + k + '" aria-label="' + esc(label) + '"' + (disabled ? " disabled" : "") + ">" + d + icon + rec + "</button>";
     }).join("");
@@ -671,21 +736,23 @@ h3.sec { font-size: 1.15rem; }
     today = todayKey();
     $("today-date").textContent = longDate(today);
     const ph = holidayName(today), sh = schoolHoliday(today);
-    const rec = state.days[today];
     $("today-label").textContent = ph ? "Today · " + ph : sh ? "Today · " + sh : "Today";
     $("open-today").hidden = !!ph;
     if (ph) { $("today-summary").textContent = "The school is closed for the public holiday."; return; }
-    if (rec) {
+    if (isTaken(today)) {
       const s = countFor(today);
       $("today-summary").textContent = s.staffIn + " of " + s.staffAll + " staff and " + s.kidsIn + " of " + s.kidsAll + " children are marked present.";
-      $("open-today").textContent = "Update today's register";
+      $("open-today").textContent = canEdit(today) ? "Edit today's register" : "View today's register";
+    } else if (state.days[today]) {
+      $("today-summary").textContent = "The register has been started but not submitted.";
+      $("open-today").textContent = "Finish today's register";
     } else {
       $("today-summary").textContent = "The register has not been taken yet today.";
       $("open-today").textContent = "Take today's register";
     }
   }
-  function countFor(k) {
-    const present = new Set((state.days[k] && state.days[k].present) || []);
+  function countFor(k, presentSet) {
+    const present = presentSet || new Set((state.days[k] && state.days[k].present) || []);
     const staff = state.staff.filter(s => counts(s, k)), kids = state.children.filter(c => counts(c, k));
     return { staffIn: staff.filter(s => present.has(s.id)).length, staffAll: staff.length, kidsIn: kids.filter(c => present.has(c.id)).length, kidsAll: kids.length };
   }
@@ -695,65 +762,134 @@ h3.sec { font-size: 1.15rem; }
   $("open-today").addEventListener("click", () => openDay(todayKey()));
 
   // ----- day register -----
-  let openDayKey = null;
+  let openDayKey = null, work = null, dayMode = "edit";
   function openDay(k) {
     today = todayKey();
     if (k > today || holidayName(k)) return;
     openDayKey = k;
+    const rec = state.days[k];
+    dayMode = canEdit(k) ? "edit" : "view";
+    work = { present: new Set((rec && rec.present) || []), reasons: Object.assign({}, (rec && rec.reasons) || {}) };
     $("day-title").textContent = longDate(k);
     const sh = schoolHoliday(k);
     $("day-sub").textContent = (k === today ? "Today" : "Past day") + (sh ? " · " + sh : "");
+    showStep("ticks", false);
     renderDayLists(true);
     openSheet("day-sheet");
   }
-  function rowHtml(p, on, extra) {
-    return '<button type="button" class="check-row' + (on ? " on" : "") + '" data-person="' + esc(p.id) + '" role="checkbox" aria-checked="' + on + '">' +
+  function showStep(which, animate) {
+    $("step-ticks").hidden = which !== "ticks";
+    $("step-reasons").hidden = which !== "reasons";
+    const el = $(which === "ticks" ? "step-ticks" : "step-reasons");
+    if (animate && !reduceMotion) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); }
+    const sheet = $("day-sheet").querySelector(".sheet"); if (sheet) sheet.scrollTop = 0;
+  }
+  function rowHtml(p, on, extra, reason) {
+    const view = dayMode === "view";
+    return '<button type="button" class="check-row' + (on ? " on" : "") + (view ? " view" : "") + '" data-person="' + esc(p.id) + '" role="checkbox" aria-checked="' + on + '"' + (view ? ' aria-disabled="true"' : "") + ">" +
       '<span class="box"><svg><use href="#i-check"/></svg></span>' +
-      '<span class="who"><b>' + esc(p.name) + (extra || "") + "</b>" + (p.sub ? "<span>" + esc(p.sub) + "</span>" : "") + "</span>" +
+      '<span class="who"><b>' + esc(p.name) + (extra || "") + "</b>" + (p.sub ? "<span>" + esc(p.sub) + "</span>" : "") +
+      (!on && reason ? '<span class="reason">' + esc(reason) + "</span>" : "") + "</span>" +
       '<span class="state">' + (on ? "Present" : "Absent") + "</span></button>";
   }
   function renderDayLists(animate) {
     const k = openDayKey; if (!k) return;
-    const present = new Set((state.days[k] && state.days[k].present) || []);
+    const rec = state.days[k], view = dayMode === "view";
     const staff = state.staff;
     const kids = sortedChildren();
-    $("day-staff").innerHTML = staff.map(s => rowHtml({ id: s.id, name: s.name }, present.has(s.id))).join("") || '<p class="muted">No staff added yet.</p>';
-    $("day-children").innerHTML = kids.map(c => rowHtml({ id: c.id, name: childName(c), sub: c.enrolment }, present.has(c.id),
+    $("day-staff").innerHTML = staff.map(s => rowHtml({ id: s.id, name: s.name }, work.present.has(s.id), "", isTaken(k) ? work.reasons[s.id] : "")).join("") || '<p class="muted">No staff added yet.</p>';
+    $("day-children").innerHTML = kids.map(c => rowHtml({ id: c.id, name: childName(c), sub: c.enrolment }, work.present.has(c.id),
       isBirthday(c, k) ? '<span class="cake"><svg><use href="#i-cake"/></svg>Birthday</span>' : "")).join("") ||
       '<p class="muted">No children registered yet. Add them on the Register tab.</p>';
+    document.querySelectorAll("#day-sheet [data-all]").forEach(b => { b.hidden = view; });
+    $("day-help").hidden = view;
+    $("day-draft").hidden = !(rec && !isTaken(k));
+    $("day-locked").hidden = !view;
+    if (view) $("day-locked").textContent = "This register was submitted on " + longDate(submittedOn(k)) + ". A register can only be changed on the day it is submitted. To add a note, use the Records tab.";
+    $("day-submit").hidden = view;
+    $("day-close").hidden = !view;
+    $("day-submit").textContent = isTaken(k) ? "Save changes" : "Submit register";
     updateDayCounts();
     if (animate) { playList($("day-staff")); playList($("day-children")); }
   }
   function playList(el) { if (reduceMotion) return; el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); setTimeout(() => el.classList.remove("enter"), 800); }
   function updateDayCounts() {
-    const s = countFor(openDayKey);
+    const s = countFor(openDayKey, work.present);
     $("staff-count").textContent = s.staffIn + " of " + s.staffAll;
     $("child-count").textContent = s.kidsIn + " of " + s.kidsAll;
   }
-  function setPresent(k, ids, on) {
-    const rec = state.days[k] || { present: [] };
-    const set = new Set(rec.present);
-    ids.forEach(id => { if (on) set.add(id); else set.delete(id); });
-    state.days[k] = { present: [...set], savedAt: new Date().toISOString() };
+  // An unsubmitted register is kept as a draft so nothing is lost if the sheet is closed.
+  function saveDraft() {
+    const k = openDayKey;
+    if (isTaken(k)) return;
+    const old = state.days[k] || {};
+    state.days[k] = { present: [...work.present], submitted: false, notes: old.notes || {}, savedAt: new Date().toISOString() };
     persist();
   }
   $("day-sheet").addEventListener("click", ev => {
+    if (dayMode === "view") return;
     const row = ev.target.closest("[data-person]");
     if (row) {
       const on = !row.classList.contains("on");
       row.classList.toggle("on", on); row.setAttribute("aria-checked", String(on));
       row.querySelector(".state").textContent = on ? "Present" : "Absent";
-      setPresent(openDayKey, [row.dataset.person], on);
-      updateDayCounts();
+      const r = row.querySelector(".reason"); if (r) r.remove();
+      if (on) work.present.add(row.dataset.person); else work.present.delete(row.dataset.person);
+      saveDraft(); updateDayCounts();
       return;
     }
     const all = ev.target.closest("[data-all]");
     if (all) {
-      const k = openDayKey;
       const ids = all.dataset.all === "staff" ? state.staff.map(s => s.id) : state.children.map(c => c.id);
-      setPresent(k, ids, true); renderDayLists(false); toast("Everyone ticked");
+      ids.forEach(id => work.present.add(id));
+      saveDraft(); renderDayLists(false); toast("Everyone ticked");
     }
   });
+  function absentStaff() { const k = openDayKey; return state.staff.filter(s => !work.present.has(s.id) && ((s.since || "") <= k)); }
+  $("day-submit").addEventListener("click", () => {
+    const absent = absentStaff();
+    if (!absent.length) { finishRegister(); return; }
+    $("reason-list").innerHTML = absent.map(s =>
+      '<label class="reason-row" data-staff="' + esc(s.id) + '"><b>' + esc(s.name) + "</b>" +
+      '<select aria-label="Reason ' + esc(s.name) + ' is absent"><option value="">Choose a reason</option>' +
+      REASONS.map(r => "<option" + (work.reasons[s.id] === r ? " selected" : "") + ">" + r + "</option>").join("") + "</select></label>").join("");
+    $("reason-missing").hidden = true;
+    $("reasons-save").textContent = isTaken(openDayKey) ? "Save changes" : "Submit register";
+    showStep("reasons", true);
+    playList($("reason-list"));
+  });
+  $("reason-list").addEventListener("change", ev => {
+    const row = ev.target.closest("[data-staff]"); if (!row) return;
+    work.reasons[row.dataset.staff] = ev.target.value;
+    row.classList.toggle("missing", !ev.target.value);
+  });
+  $("reasons-back").addEventListener("click", () => { showStep("ticks", true); });
+  $("reasons-save").addEventListener("click", () => {
+    let missing = false;
+    $("reason-list").querySelectorAll("[data-staff]").forEach(row => {
+      const v = row.querySelector("select").value;
+      work.reasons[row.dataset.staff] = v;
+      row.classList.toggle("missing", !v);
+      if (!v) missing = true;
+    });
+    if (missing) { $("reason-missing").hidden = false; return; }
+    finishRegister();
+  });
+  function finishRegister() {
+    const k = openDayKey;
+    if (!canEdit(k)) { toast("This register can no longer be changed"); return; }
+    const old = state.days[k] || {};
+    const reasons = {};
+    absentStaff().forEach(s => { if (work.reasons[s.id]) reasons[s.id] = work.reasons[s.id]; });
+    const wasTaken = isTaken(k);
+    state.days[k] = {
+      present: [...work.present], submitted: true,
+      submittedOn: wasTaken ? submittedOn(k) : todayKey(),
+      reasons, notes: old.notes || {}, savedAt: new Date().toISOString()
+    };
+    persist(wasTaken ? "Changes saved" : "Register submitted");
+    closeSheets();
+  }
 
   // ----- sheets (the phone's back gesture closes them) -----
   const webApp = location.protocol === "https:" || location.hostname === "localhost";
@@ -769,7 +905,8 @@ h3.sec { font-size: 1.15rem; }
   function closeSheetsNow() {
     document.querySelectorAll(".shade").forEach(s => {
       if (s.hidden || s.classList.contains("closing")) return;
-      if (s.id === "day-sheet") { openDayKey = null; renderCalendar(0); renderRecordsIfOpen(); }
+      if (s.id === "day-sheet") { openDayKey = null; work = null; renderCalendar(0); renderRecordsIfOpen(); }
+      if (s.id === "note-sheet") { noteCtx = null; }
       if (reduceMotion) { s.hidden = true; return; }
       s.classList.add("closing");
       setTimeout(() => { s.hidden = true; s.classList.remove("closing"); }, 260);
@@ -977,7 +1114,7 @@ h3.sec { font-size: 1.15rem; }
   });
 
   // ----- records -----
-  let recY = tp.y, recM = tp.m, recPerson = "";
+  let recY = tp.y, recM = tp.m, recPerson = "", noteCtx = null;
   function renderRecords(dir) {
     const ppl = people();
     if (!ppl.some(p => p.id === recPerson)) recPerson = ppl.length ? ppl[0].id : "";
@@ -990,27 +1127,43 @@ h3.sec { font-size: 1.15rem; }
     const person = ppl.find(p => p.id === recPerson);
     today = todayKey();
     let present = 0, absent = 0;
+    const reasonCount = {};
+    const notes = [];
     const html = monthCells(recY, recM).map(k => {
       if (!k) return '<span class="day blank"></span>';
       const d = parts(k).d, ph = holidayName(k);
       const cls = ["day"];
-      let label = longDate(k);
+      let label = longDate(k), tappable = false;
       if (ph) { cls.push("ph"); label += ", " + ph; }
       else if (k > today) { cls.push("future"); }
-      else if (person && state.days[k] && counts(person, k)) {
+      else if (person && isTaken(k) && counts(person, k)) {
+        tappable = true; cls.push("can-note");
         if (state.days[k].present.includes(person.id)) { cls.push("present"); present++; label += ", present"; }
-        else { cls.push("absent"); absent++; label += ", absent"; }
+        else {
+          cls.push("absent"); absent++; label += ", absent";
+          const r = reasonFor(k, person.id); if (r) { reasonCount[r] = (reasonCount[r] || 0) + 1; label += ", " + r; }
+        }
       } else { cls.push("past"); label += ", no register taken"; }
+      const note = person ? noteFor(k, person.id) : "";
+      if (note) { notes.push(k); label += ", has a note"; }
       const sh = schoolHoliday(k);
       const icon = sh && !ph ? '<span class="sch sch-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span>' : "";
-      return '<span class="' + cls.join(" ") + '" role="img" aria-label="' + esc(label) + '" style="cursor:default">' + d + icon + "</span>";
+      const dot = note ? '<span class="note-dot" aria-hidden="true"></span>' : "";
+      if (tappable) return '<button type="button" class="' + cls.join(" ") + '" data-note-day="' + k + '" aria-label="' + esc(label + ". Tap to add a note") + '">' + d + icon + dot + "</button>";
+      return '<span class="' + cls.join(" ") + '" role="img" aria-label="' + esc(label) + '" style="cursor:default">' + d + icon + dot + "</span>";
     }).join("");
     const grid = $("rec-grid"); grid.innerHTML = html; animateGrid(grid, dir);
     const total = present + absent;
+    const isStaff = person && person.role === "Staff";
     $("rec-stats").innerHTML =
       '<div class="stat good"><b>' + present + "</b><span>Days present</span></div>" +
       '<div class="stat bad"><b>' + absent + "</b><span>Days absent</span></div>" +
       '<div class="stat"><b>' + (total ? Math.round(present / total * 100) + "%" : "–") + "</b><span>Attendance</span></div>";
+    $("rec-reasons").hidden = !(isStaff && absent);
+    $("rec-reasons").innerHTML = '<span class="muted" style="font-weight:800;font-size:.85rem;width:100%">Reasons for absence</span>' +
+      REASONS.map(r => '<span class="pill">' + esc(r) + ": " + (reasonCount[r] || 0) + "</span>").join("");
+    $("rec-notes-card").hidden = !notes.length;
+    $("rec-notes").innerHTML = notes.map(k => '<button type="button" data-note-day="' + k + '"><b>' + esc(longDate(k)) + "</b><span>" + esc(noteFor(k, person.id)) + "</span></button>").join("");
     $("export-text").textContent = "Send a summary of everyone's attendance for " + MONTHS[recM] + " " + recY + ".";
   }
   function renderRecordsIfOpen() { if (currentView === "records") renderRecords(); }
@@ -1018,8 +1171,41 @@ h3.sec { font-size: 1.15rem; }
   $("rec-prev").addEventListener("click", () => { recM--; if (recM < 0) { recM = 11; recY--; } renderRecords(-1); });
   $("rec-next").addEventListener("click", () => { recM++; if (recM > 11) { recM = 0; recY++; } renderRecords(1); });
 
+  // ----- notes on attendance records -----
+  function openNote(k) {
+    const person = people().find(p => p.id === recPerson);
+    if (!person || !isTaken(k)) return;
+    noteCtx = { k, id: person.id };
+    $("note-title").textContent = person.name;
+    $("note-sub").textContent = longDate(k);
+    const here = state.days[k].present.includes(person.id);
+    const reason = here ? "" : reasonFor(k, person.id);
+    $("note-status").innerHTML = '<span class="status-chip ' + (here ? "in" : "out") + '">' + (here ? "Present" : "Absent" + (reason ? " · " + esc(reason) : "")) + "</span>";
+    const existing = noteFor(k, person.id);
+    $("note-text").value = existing;
+    $("note-clear").hidden = !existing;
+    $("note-save").textContent = existing ? "Save changes" : "Save note";
+    openSheet("note-sheet");
+    setTimeout(() => $("note-text").focus(), 80);
+  }
+  function setNote(text) {
+    if (!noteCtx) return;
+    const rec = state.days[noteCtx.k]; if (!rec) return;
+    rec.notes = rec.notes || {};
+    if (text) rec.notes[noteCtx.id] = text; else delete rec.notes[noteCtx.id];
+  }
+  $("rec-grid").addEventListener("click", ev => { const b = ev.target.closest("[data-note-day]"); if (b) openNote(b.dataset.noteDay); });
+  $("rec-notes").addEventListener("click", ev => { const b = ev.target.closest("[data-note-day]"); if (b) openNote(b.dataset.noteDay); });
+  $("note-form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const text = $("note-text").value.trim();
+    setNote(text); persist(text ? "Note saved" : "Note removed");
+    closeSheets(); renderRecords();
+  });
+  $("note-clear").addEventListener("click", () => { setNote(""); persist("Note removed"); closeSheets(); renderRecords(); });
+
   // ----- month export -----
-  function monthDays(y, m) { return monthCells(y, m).filter(k => k && state.days[k] && !holidayName(k)); }
+  function monthDays(y, m) { return monthCells(y, m).filter(k => k && isTaken(k) && !holidayName(k)); }
   function monthSummary(y, m) {
     const days = monthDays(y, m);
     const lines = ["*Giggles Preschool attendance*", MONTHS[m] + " " + y, "Registers taken: " + days.length + (days.length === 1 ? " day" : " days"), ""];
@@ -1030,7 +1216,8 @@ h3.sec { font-size: 1.15rem; }
         const mine = days.filter(k => counts(p, k));
         const absentDays = mine.filter(k => !state.days[k].present.includes(p.id));
         const inCount = mine.length - absentDays.length;
-        lines.push(p.name + ": " + inCount + "/" + mine.length + " present" + (absentDays.length ? " (absent " + absentDays.map(k => parts(k).d).join(", ") + " " + MONTHS[m].slice(0, 3) + ")" : ""));
+        const absText = absentDays.map(k => parts(k).d + " " + MONTHS[m].slice(0, 3) + (reasonFor(k, p.id) ? " – " + reasonFor(k, p.id).toLowerCase() : "")).join(", ");
+        lines.push(p.name + ": " + inCount + "/" + mine.length + " present" + (absentDays.length ? " (absent " + absText + ")" : ""));
       });
       lines.push("");
     };
@@ -1042,11 +1229,16 @@ h3.sec { font-size: 1.15rem; }
   function monthCsv(y, m) {
     const days = monthDays(y, m);
     const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-    const rows = [["Name", "Role"].concat(days).concat(["Days present", "Days absent"]).map(q).join(",")];
+    const rows = [["Name", "Role"].concat(days).concat(["Days present", "Days absent", "Notes"]).map(q).join(",")];
     people().forEach(p => {
       let pr = 0, ab = 0;
-      const cells = days.map(k => { if (!counts(p, k)) return ""; if (state.days[k].present.includes(p.id)) { pr++; return "P"; } ab++; return "A"; });
-      rows.push([p.name, p.role].concat(cells).concat([pr, ab]).map(q).join(","));
+      const cells = days.map(k => {
+        if (!counts(p, k)) return "";
+        if (state.days[k].present.includes(p.id)) { pr++; return "P"; }
+        ab++; const r = reasonFor(k, p.id); return r ? "A - " + r : "A";
+      });
+      const notes = days.filter(k => noteFor(k, p.id)).map(k => shortDate(k) + ": " + noteFor(k, p.id)).join(" | ");
+      rows.push([p.name, p.role].concat(cells).concat([pr, ab, notes]).map(q).join(","));
     });
     return rows.join("\r\n");
   }
