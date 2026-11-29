@@ -500,6 +500,13 @@ h3.sec { font-size: 1.15rem; }
     <div class="group-title"><span>Paid · <span class="count" id="fee-paid-n"></span></span></div>
     <div class="list" id="fee-paid"></div>
     <p class="muted" style="font-size:.82rem;display:flex;gap:8px;align-items:center"><span class="late" aria-hidden="true">!</span>Paid after the due date. Tap a paid child to change the date or undo the payment.</p>
+    <div class="card" style="display:grid;gap:10px">
+      <h3 style="font-size:1.1rem">Send payment dates</h3>
+      <p class="muted" style="font-size:.88rem">A simple list of who has paid this month and the date each payment was recorded.</p>
+      <div class="inc-detail" id="fee-msg"></div>
+      <button class="btn wa" type="button" id="fee-wa"><svg><use href="#i-wa"/></svg>Send to WhatsApp</button>
+      <button class="btn light" type="button" id="fee-copy">Copy the list</button>
+    </div>
   </section>
 
   <!-- RECORDS -->
@@ -1790,6 +1797,7 @@ h3.sec { font-size: 1.15rem; }
       '<div class="stat"><b>' + late + "</b><span>Paid late</span></div>";
     $("fee-unpaid-n").textContent = unpaid.length;
     $("fee-paid-n").textContent = paid.length;
+    $("fee-msg").textContent = paymentsText(mk);
     const warn = warnFor(mk), overdue = t > due;
     $("fee-unpaid").innerHTML = unpaid.map(c =>
       '<button type="button" class="fee-row' + (warn ? " due" : "") + '" data-pay="' + esc(c.id) + '" role="checkbox" aria-checked="false">' +
@@ -1805,6 +1813,13 @@ h3.sec { font-size: 1.15rem; }
         '<span class="who"><b>' + esc(childName(c)) + "</b><span>" + esc(c.enrolment || "School") + "</span></span>" +
         '<span class="paid-on">' + (lt ? '<span class="late" title="Paid late">!</span>' : "") + "Paid " + esc(shortDate(pay.paidOn)) + "</span></button>";
     }).join("") || '<p class="muted" style="font-size:.9rem">No payments ticked off yet this month.</p>';
+  }
+  // "[Month Year] payments:" followed by one line per paid child, in the order payments were recorded.
+  function paymentsText(mk) {
+    const paid = feeChildren(mk).filter(c => payment(mk, c.id))
+      .sort((a, b) => payment(mk, a.id).paidOn.localeCompare(payment(mk, b.id).paidOn) || childName(a).localeCompare(childName(b)));
+    const lines = paid.map(c => { const d = parts(payment(mk, c.id).paidOn); return "- " + childName(c) + " - " + d.d + " " + MONTHS[d.m] + " " + d.y; });
+    return monthName(mk) + " payments:\n\n" + (lines.length ? lines.join("\n") : "No payments recorded yet.");
   }
   function renderFeesIfOpen() { if (currentView === "fees") renderFees(); }
   function renderFeesBanner() {
@@ -1825,6 +1840,16 @@ h3.sec { font-size: 1.15rem; }
     $("fees-banner-text").textContent = (n === 1 ? "fee is" : "fees are") + " still unpaid for " + MONTHS[parts(mk + "-01").m];
     $("fees-banner-sub").textContent = (todayKey() > dueDate(mk) ? "They were due by " : "Due by ") + shortDate(dueDate(mk)) + (earlier ? " · plus " + earlier + " from earlier months" : "") + ". Tap to open Fees.";
   }
+  $("fee-wa").addEventListener("click", () => {
+    const mk = monthKey(feeY, feeM);
+    if (!feeChildren(mk).some(c => payment(mk, c.id))) { toast("No payments recorded for this month yet"); return; }
+    openWhatsApp("", paymentsText(mk));
+  });
+  $("fee-copy").addEventListener("click", () => {
+    const text = paymentsText(monthKey(feeY, feeM));
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($("fee-msg")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Selected. Use Copy from the menu."); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast("Copied"), fallback); else fallback();
+  });
   $("fees-banner").addEventListener("click", () => { location.hash = "#fees"; });
   $("fee-prev").addEventListener("click", () => { feeM--; if (feeM < 0) { feeM = 11; feeY--; } renderFees(); playList($("fee-unpaid")); playList($("fee-paid")); });
   $("fee-next").addEventListener("click", () => { feeM++; if (feeM > 11) { feeM = 0; feeY++; } renderFees(); playList($("fee-unpaid")); playList($("fee-paid")); });
