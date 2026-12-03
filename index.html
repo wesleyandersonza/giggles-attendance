@@ -446,7 +446,7 @@ h3.sec { font-size: 1.15rem; }
         <span class="i-event"><svg><use href="#i-star"/></svg><span style="color:var(--muted)">Event</span></span>
         <span class="i-closed"><svg><use href="#i-lock"/></svg><span style="color:var(--muted)">Closed</span></span>
         <span class="i-viewing"><svg><use href="#i-eye"/></svg><span style="color:var(--muted)">Viewing</span></span>
-        <span class="i-leave"><svg><use href="#i-leave"/></svg><span style="color:var(--muted)">Annual leave</span></span>
+        <span class="i-leave"><svg><use href="#i-leave"/></svg><span style="color:var(--muted)">Leave</span></span>
         <span class="i-cake"><svg><use href="#i-cake"/></svg><span style="color:var(--muted)">Birthday</span></span>
       </div>
     </div>
@@ -601,7 +601,7 @@ h3.sec { font-size: 1.15rem; }
       <button type="button" data-new="event"><svg class="i-event"><use href="#i-star"/></svg>Event</button>
       <button type="button" data-new="closed"><svg class="i-closed"><use href="#i-lock"/></svg>Closed</button>
       <button type="button" data-new="viewing"><svg class="i-viewing"><use href="#i-eye"/></svg>Viewing</button>
-      <button type="button" data-new="leave"><svg class="i-leave"><use href="#i-leave"/></svg>Annual leave</button>
+      <button type="button" data-new="leave"><svg class="i-leave"><use href="#i-leave"/></svg>Leave</button>
     </div>
   </div>
 </div>
@@ -612,6 +612,12 @@ h3.sec { font-size: 1.15rem; }
     <div class="grip" aria-hidden="true"></div>
     <div class="sheet-head"><h2 id="plan-title">New event</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
     <label class="field" data-for="leave"><span>Staff member</span><select id="pl-staff"></select></label>
+    <div class="field" data-for="leave"><span>Type of leave</span>
+      <div class="pick" id="pl-leavetype" role="group" aria-label="Type of leave">
+        <button type="button" data-v="Annual leave" aria-pressed="true">Annual leave</button>
+        <button type="button" data-v="ORT" aria-pressed="false">ORT</button>
+      </div>
+    </div>
     <label class="field" data-for="event closed"><span id="pl-title-label">Name of the event</span><input id="pl-title" maxlength="80"></label>
     <label class="field" data-for="viewing"><span>Family name</span><input id="pl-family" maxlength="80" placeholder="For example, The Naidoo family"></label>
     <div class="row2">
@@ -864,7 +870,10 @@ h3.sec { font-size: 1.15rem; }
   function holidayName(k) { return publicName(k) || closedName(k); }
   function plansOn(k) { return state.plans.filter(p => k >= p.from && k <= (p.to || p.from)); }
   function closedName(k) { const c = plansOn(k).find(p => p.type === "closed"); return c ? (c.title || "Closed") : ""; }
-  function onLeave(staffId, k) { return plansOn(k).some(p => p.type === "leave" && p.staffId === staffId); }
+  const LEAVE_TYPES = ["Annual leave", "ORT"];
+  function leaveTypeOf(p) { return p.leaveType || "Annual leave"; }
+  // The type of leave a staff member is on for a day ("Annual leave" or "ORT"), or "" if none.
+  function onLeave(staffId, k) { const l = plansOn(k).find(p => p.type === "leave" && p.staffId === staffId); return l ? leaveTypeOf(l) : ""; }
   // Annual leave counts working days only: weekends, public holidays and school closures are not counted.
   // School holidays are normal working days for staff, so they are counted.
   function leaveDays(from, to) {
@@ -927,7 +936,7 @@ h3.sec { font-size: 1.15rem; }
       .concat(sortedChildren().map(c => ({ id: c.id, name: childName(c), role: "Child", since: c.since || "2000-01-01" })));
   }
   // ----- register status -----
-  const REASONS = ["Family responsibility", "Sick", "Annual leave"];
+  const REASONS = ["Family responsibility", "Sick", "Annual leave", "ORT"];
   function sastDate(iso) { return new Date(new Date(iso).getTime() + SAST_OFFSET).toISOString().slice(0, 10); }
   // A register counts once it has been submitted. Registers saved before submitting existed count as submitted.
   function isTaken(k) { const r = state.days[k]; return !!(r && r.submitted !== false); }
@@ -1114,7 +1123,7 @@ h3.sec { font-size: 1.15rem; }
     return '<button type="button" class="check-row' + (on ? " on" : "") + (view ? " view" : "") + '" data-person="' + esc(p.id) + '" role="checkbox" aria-checked="' + on + '"' + (view ? ' aria-disabled="true"' : "") + ">" +
       '<span class="box"><svg><use href="#i-check"/></svg></span>' +
       '<span class="who"><b>' + esc(p.name) + (extra || "") + "</b>" + (p.sub ? "<span>" + esc(p.sub) + "</span>" : "") +
-      (p.leave ? '<span class="leave">On annual leave</span>' : "") +
+      (p.leave ? '<span class="leave">On ' + (p.leave === "ORT" ? "ORT" : "annual leave") + "</span>" : "") +
       (!on && reason ? '<span class="reason">' + esc(reason) + "</span>" : "") + "</span>" +
       '<span class="state">' + (on ? "Present" : "Absent") + "</span></button>";
   }
@@ -1179,8 +1188,8 @@ h3.sec { font-size: 1.15rem; }
     $("reason-list").innerHTML = absent.map(s =>
       '<label class="reason-row" data-staff="' + esc(s.id) + '"><b>' + esc(staffName(s)) + "</b>" +
       '<select aria-label="Reason ' + esc(staffName(s)) + ' is absent"><option value="">Choose a reason</option>' +
-      REASONS.map(r => "<option" + ((work.reasons[s.id] || (onLeave(s.id, openDayKey) ? "Annual leave" : "")) === r ? " selected" : "") + ">" + r + "</option>").join("") + "</select></label>").join("");
-    absent.forEach(s => { if (!work.reasons[s.id] && onLeave(s.id, openDayKey)) work.reasons[s.id] = "Annual leave"; });
+      REASONS.map(r => "<option" + ((work.reasons[s.id] || onLeave(s.id, openDayKey)) === r ? " selected" : "") + ">" + r + "</option>").join("") + "</select></label>").join("");
+    absent.forEach(s => { if (!work.reasons[s.id] && onLeave(s.id, openDayKey)) work.reasons[s.id] = onLeave(s.id, openDayKey); });
     $("reason-missing").hidden = true;
     $("reasons-save").textContent = isTaken(openDayKey) ? "Save changes" : "Submit register";
     showStep("reasons", true);
@@ -1278,10 +1287,11 @@ h3.sec { font-size: 1.15rem; }
     }).join("") : '<div class="empty"><strong>No children registered yet</strong>Tap "Register a child" to add the first one. They will then appear in the daily register.</div>';
     const yr = parts(todayKey()).y;
     $("staff-list").innerHTML = state.staff.map(s => {
-      const booked = state.plans.filter(p => p.type === "leave" && p.staffId === s.id && p.from.slice(0, 4) === String(yr)).reduce((t, p) => t + leaveDays(p.from, p.to || p.from).days, 0);
+      const bookedOf = type => state.plans.filter(p => p.type === "leave" && leaveTypeOf(p) === type && p.staffId === s.id && p.from.slice(0, 4) === String(yr)).reduce((t, p) => t + leaveDays(p.from, p.to || p.from).days, 0);
+      const booked = bookedOf("Annual leave"), ort = bookedOf("ORT");
       return '<div class="item" role="button" tabindex="0" data-staff-edit="' + esc(s.id) + '"><div><div class="name">' + esc(staffName(s)) + "</div>" +
         '<div class="meta">' + (s.birthday ? "Birthday " + esc(shortDate(s.birthday)) : "No birthday added") + "</div>" +
-        '<div class="meta">Annual leave booked in ' + yr + ": " + booked + (booked === 1 ? " day" : " days") + "</div></div>" +
+        '<div class="meta">Annual leave booked in ' + yr + ": " + booked + (booked === 1 ? " day" : " days") + (ort ? " · ORT: " + ort + (ort === 1 ? " day" : " days") : "") + "</div></div>" +
         '<span class="pill">Staff</span></div>';
     }).join("") || '<div class="empty"><strong>No staff yet</strong>Tap "Add a staff member" to add someone.</div>';
   }
@@ -1472,12 +1482,12 @@ h3.sec { font-size: 1.15rem; }
     event: ["star", "balloon", "music", "ball", "bus", "palette", "book", "heart"],
     closed: ["lock", "home", "wrench", "bolt", "drop", "flag", "book", "bus"]
   };
-  const TYPE_NAMES = { event: "Event", closed: "Closed", viewing: "Viewing", leave: "Annual leave" };
+  const TYPE_NAMES = { event: "Event", closed: "Closed", viewing: "Viewing", leave: "Leave" };
   function planIconId(p) { return p.type === "viewing" ? "eye" : p.type === "leave" ? "leave" : (p.icon || (p.type === "closed" ? "lock" : "star")); }
   function planIcon(p, small) { return '<svg class="i-' + p.type + '"' + (small ? "" : ' style="width:20px;height:20px"') + '><use href="#i-' + planIconId(p) + '"/></svg>'; }
   function planTitle(p) {
     if (p.type === "viewing") return "Viewing: " + (p.family || "family") + (p.time ? " at " + p.time : "");
-    if (p.type === "leave") { const s = state.staff.find(x => x.id === p.staffId); return (s ? staffName(s) : "Staff member") + " on annual leave"; }
+    if (p.type === "leave") { const s = state.staff.find(x => x.id === p.staffId); return (s ? staffName(s) : "Staff member") + " on " + (leaveTypeOf(p) === "ORT" ? "ORT" : "annual leave"); }
     if (p.type === "closed") return "Closed: " + (p.title || "school closed");
     return p.title || "Event";
   }
@@ -1533,7 +1543,8 @@ h3.sec { font-size: 1.15rem; }
     if (to < from) { box.className = "calc warn"; box.textContent = "The last day must be on or after the first day."; return; }
     const r = leaveDays(from, to);
     box.className = "calc" + (r.days ? "" : " warn");
-    box.innerHTML = (r.days ? r.days + (r.days === 1 ? " annual leave day" : " annual leave days") : "No working days in these dates") +
+    const lt = pickValue("pl-leavetype") === "ORT" ? "ORT" : "annual leave";
+    box.innerHTML = (r.days ? r.days + " " + lt + (r.days === 1 ? " day" : " days") : "No working days in these dates") +
       "<small>Weekends, public holidays and days the school is closed are not counted. School holidays are counted." + (r.skipped.length ? " Not counted: " + esc(r.skipped.join(", ")) + "." : "") + "</small>";
   }
   ["pl-from", "pl-to"].forEach(id => $(id).addEventListener("change", () => {
@@ -1556,10 +1567,11 @@ h3.sec { font-size: 1.15rem; }
     $("pl-phone").value = p ? p.phone || "" : "";
     $("pl-note").value = p ? p.note || "" : "";
     $("pl-staff").value = p ? p.staffId || "" : "";
+    setPick("pl-leavetype", p && p.type === "leave" ? leaveTypeOf(p) : "Annual leave");
     showPlanFields();
     renderIconPick(p ? p.icon : (PLAN_ICONS[planType] || [])[0]);
     updateLeaveCalc();
-    $("plan-title").textContent = (p ? "Edit " : "New ") + (planType === "leave" ? "annual leave" : TYPE_NAMES[planType].toLowerCase()) + (planType === "closed" && !p ? " day" : "");
+    $("plan-title").textContent = (p ? "Edit " : "New ") + (planType === "leave" ? "leave" : TYPE_NAMES[planType].toLowerCase()) + (planType === "closed" && !p ? " day" : "");
     $("pl-save").textContent = p ? "Save changes" : "Add to the calendar";
     $("pl-del-wrap").hidden = !p; $("pl-del").hidden = false; $("pl-del-confirm").hidden = true;
     openSheet("plan-sheet");
@@ -1585,6 +1597,7 @@ h3.sec { font-size: 1.15rem; }
     }
     if (planType === "leave") {
       plan.staffId = $("pl-staff").value;
+      plan.leaveType = pickValue("pl-leavetype") || "Annual leave";
       if (!plan.staffId) return err("Choose the staff member.");
       if (!leaveDays(from, to).days) return err("These dates have no working days, so no leave is needed.");
     }
@@ -1594,6 +1607,7 @@ h3.sec { font-size: 1.15rem; }
     closeSheets(); renderAll();
   });
   $("pl-staff").addEventListener("change", updateLeaveCalc);
+  $("pl-leavetype").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) { setPick("pl-leavetype", b.dataset.v); updateLeaveCalc(); } });
   $("pl-del").addEventListener("click", () => { $("pl-del").hidden = true; $("pl-del-confirm").hidden = false; });
   $("pl-del-no").addEventListener("click", () => { $("pl-del").hidden = false; $("pl-del-confirm").hidden = true; });
   $("pl-del-yes").addEventListener("click", () => {
